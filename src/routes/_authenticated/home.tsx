@@ -1,27 +1,23 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowRight, Flame, BookOpen, Trophy, Brain, Phone, GraduationCap } from "lucide-react";
-import emma from "@/assets/emma.png";
-import notesImg from "@/assets/dock-notes.png";
+import { ArrowRight, Flame, UserRound } from "lucide-react";
 import { Page, Loading } from "@/components/Page";
-import { ReviewSession } from "@/components/ReviewSession";
+import { blockStyle } from "@/components/SpaceBar";
 import { useAttempts, useItems, useNotes, useProfile, useUnits, streakFrom } from "@/lib/data";
-import { BLOCKS, CONSOLIDATED, REQUIRED_UNITS, nextLevel, qualifyingUnits, type Block, type Level } from "@/lib/learning";
-import daily from "@/assets/block-daily.png";
-import general from "@/assets/block-general.png";
-import work from "@/assets/block-work.png";
+import { BLOCKS, CONSOLIDATED, levelFor, ofBlock, type Block } from "@/lib/learning";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/home")({
-  head: () => ({ meta: [{ title: "Inicio — English Moves" }, { name: "description", content: "Tu panel de estudio con repaso inteligente y tus tres recorridos." }, { property: "og:title", content: "Inicio — English Moves" }, { property: "og:description", content: "Tu panel de estudio con repaso inteligente y tus tres recorridos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Inicio — English Moves" }, { name: "description", content: "Elige qué quieres estudiar hoy: inglés cotidiano, general o para tu trabajo." }, { property: "og:title", content: "Inicio — English Moves" }, { property: "og:description", content: "Elige qué quieres estudiar hoy: inglés cotidiano, general o para tu trabajo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Home,
 });
 
-const blockStyle: Record<Block, { img: string; cls: string }> = {
-  daily: { img: daily, cls: "bg-mint text-mint-foreground" },
-  general: { img: general, cls: "bg-primary text-primary-foreground" },
-  work: { img: work, cls: "bg-sun text-sun-foreground" },
+const ABOUT: Record<Block, string> = {
+  daily: "Viajes, vacaciones, restaurantes, compras y vida diaria.",
+  general: "Tu curso por unidades: gramática, vocabulario, listening, reading y examen de nivel.",
+  work: "Reuniones, clientes, correos y el vocabulario de tu puesto.",
 };
 
+/** Space picker: three independent study spaces, each with its own level, lessons, review, Emma, notebook and progress. */
 function Home() {
   const profile = useProfile();
   const units = useUnits();
@@ -32,121 +28,66 @@ function Home() {
   if (profile.data && !profile.data.onboarded) return <Navigate to="/onboarding" />;
   const p = profile.data;
   const streak = streakFrom((attempts.data ?? []).map((a) => a.created_at));
-  const weak = (items.data ?? []).filter((i) => i.mastery < CONSOLIDATED).length;
-  const done = (units.data ?? []).filter((u) => u.status === "done").length;
-  const last = (units.data ?? []).find((u) => u.status !== "done");
-  const lvl = (p?.level ?? "A2") as Level;
-  const next = nextLevel(lvl);
-  const qual = qualifyingUnits(units.data ?? [], lvl);
 
   return (
-    <Page>
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-4">
-          <section className="flex items-center justify-between gap-4 rounded-3xl bg-navy p-5 text-navy-foreground sm:p-6">
-            <div className="min-w-0">
-              <p className="text-sm opacity-75">¡Hola, {p?.display_name ?? "estudiante"}! 👋</p>
-              <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">¿Qué aprendemos hoy?</h1>
-              <p className="mt-1 truncate text-sm opacity-75">{p?.job_description}</p>
-            </div>
-            <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary">
-              <span className="text-[10px] font-bold uppercase opacity-80">Nivel</span>
-              <span className="text-2xl font-extrabold">{p?.level}</span>
-            </div>
-          </section>
-
-          <section className="grid gap-3 sm:grid-cols-3">
-            {(Object.keys(BLOCKS) as Block[]).map((b) => (
-              <Link key={b} to="/block/$block" params={{ block: b }} className={cn("group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl p-5 transition hover:-translate-y-1", blockStyle[b].cls)}>
-                <img src={blockStyle[b].img} alt="" width={420} height={420} className="absolute -right-4 -bottom-4 h-32 w-32 object-contain transition group-hover:scale-110" />
-                <span className="text-xs font-bold uppercase tracking-wider opacity-80">Bloque</span>
-                <div className="relative max-w-[65%]">
-                  <h3 className="text-lg font-extrabold leading-tight">{BLOCKS[b].name}</h3>
-                  <p className="mt-1 text-xs opacity-85">{BLOCKS[b].tagline}</p>
-                </div>
-              </Link>
-            ))}
-          </section>
-          <section className="rounded-3xl bg-sun-soft p-5 sm:p-6">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <h2 className="flex items-center gap-2 text-xl font-extrabold text-navy"><Brain className="h-5 w-5 text-sun-foreground" /> Repaso inteligente</h2>
-                <p className="text-sm text-muted-foreground">{weak ? `${weak} conceptos aún sin consolidar` : "Ejercicios sobre todo lo aprendido"}</p>
-              </div>
-              <Link to="/review" className="shrink-0 text-sm font-bold text-primary">Ver todo</Link>
-            </div>
-            <div className="rounded-2xl bg-card p-4">
-              <ReviewSession count={4} compact />
-            </div>
-          </section>
-
+    <Page
+      action={
+        <Link to="/profile" className="inline-flex h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-bold">
+          <UserRound className="h-4 w-4" /> Perfil
+        </Link>
+      }
+    >
+      <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-navy p-5 text-navy-foreground sm:p-7">
+        <div className="min-w-0">
+          <p className="text-sm opacity-75">¡Hola, {p?.display_name ?? "estudiante"}! 👋</p>
+          <h1 className="mt-1 text-2xl font-extrabold sm:text-4xl">¿En qué nos enfocamos hoy?</h1>
+          <p className="mt-2 text-sm opacity-75">Cada espacio va por separado: su nivel, sus lecciones, su repaso, su Emma y su libreta.</p>
         </div>
+        <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary">
+          <Flame className="h-5 w-5 text-sun" />
+          <span className="text-xl font-extrabold leading-none">{streak}</span>
+          <span className="text-[10px] font-bold uppercase opacity-80">días</span>
+        </div>
+      </section>
 
-        <aside className="space-y-4">
-          {last && (
-            <Link to="/unit/$id" params={{ id: last.id }} className="block rounded-3xl bg-card p-5 shadow-soft">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Continúa</p>
-              <p className="mt-1 font-extrabold text-navy">{last.title}</p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${last.progress}%` }} /></div>
-              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary">Seguir <ArrowRight className="h-4 w-4" /></span>
+      <section className="mt-4 grid gap-4 lg:grid-cols-3">
+        {(Object.keys(BLOCKS) as Block[]).map((b) => {
+          const us = ofBlock(units.data, b);
+          const words = ofBlock(items.data, b);
+          const weak = words.filter((i) => i.mastery < CONSOLIDATED).length;
+          const done = us.filter((u) => u.status === "done").length;
+          const current = us.find((u) => u.status !== "done");
+          return (
+            <Link key={b} to="/block/$block" params={{ block: b }} className="group flex flex-col overflow-hidden rounded-3xl bg-card shadow-soft transition hover:-translate-y-1">
+              <div className={cn("relative min-h-40 p-5", blockStyle[b].cls)}>
+                <img src={blockStyle[b].img} alt="" width={420} height={420} className="absolute -bottom-4 -right-3 h-32 w-32 object-contain transition group-hover:scale-110" />
+                <span className="inline-flex rounded-full bg-card/25 px-2.5 py-1 text-xs font-extrabold">Nivel {levelFor(p, b)}</span>
+                <h2 className="relative mt-3 max-w-[70%] text-xl font-extrabold leading-tight">{BLOCKS[b].name}</h2>
+                <p className="relative mt-1 max-w-[65%] text-xs opacity-90">{ABOUT[b]}</p>
+              </div>
+              <div className="flex flex-1 flex-col gap-3 p-5">
+                <dl className="grid grid-cols-4 gap-2 text-center">
+                  {[
+                    [done, "Lecciones"],
+                    [words.length, "Palabras"],
+                    [weak, "Por repasar"],
+                    [ofBlock(notes.data, b).length, "Notas"],
+                  ].map(([v, l]) => (
+                    <div key={l} className={cn("rounded-2xl px-1 py-2", blockStyle[b].soft)}>
+                      <dd className="text-lg font-extrabold text-navy">{v}</dd>
+                      <dt className="text-[10px] font-semibold text-muted-foreground">{l}</dt>
+                    </div>
+                  ))}
+                </dl>
+                <p className="min-h-10 text-sm text-muted-foreground">
+                  {current ? <>Sigues con <span className="font-bold text-navy">{current.title}</span></> : done ? "Elige tu siguiente lección." : "Aún no has empezado este espacio."}
+                </p>
+                <span className="mt-auto inline-flex items-center gap-1 text-sm font-extrabold text-primary">Entrar <ArrowRight className="h-4 w-4" /></span>
+              </div>
             </Link>
-          )}
-          <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
-            <QuickLink to="/chat" img={emma} title="Chat con Emma" text="Escribe como en WhatsApp" cls="bg-mint-soft" />
-            <QuickLink to="/speaking" icon={<Phone className="h-5 w-5 text-primary" />} title="Speaking" text="Llamada en directo" cls="bg-cobalt-soft" />
-            <QuickLink to="/notes" img={notesImg} title="Mi libreta" text={`${notes.data?.length ?? 0} notas`} cls="bg-sun-soft" />
-          </div>
-          <Link to="/exam" className="block rounded-3xl bg-card p-5 shadow-soft">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"><GraduationCap className="h-4 w-4" /> Subir de nivel</p>
-            {next ? (
-              <>
-                <p className="mt-1 font-extrabold text-navy">{lvl} → {next}</p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-mint" style={{ width: `${Math.min(100, (qual / REQUIRED_UNITS) * 100)}%` }} /></div>
-                <p className="mt-2 text-sm text-muted-foreground">{qual >= REQUIRED_UNITS ? "¡Examen desbloqueado!" : `${qual}/${REQUIRED_UNITS} unidades de General para el examen`}</p>
-              </>
-            ) : (
-              <p className="mt-1 font-extrabold text-navy">Nivel máximo alcanzado 🎉</p>
-            )}
-          </Link>
-          {(notes.data ?? []).length > 0 && (
-            <div className="rounded-3xl bg-card p-5 shadow-soft">
-              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Últimas notas</p>
-              {(notes.data ?? []).slice(0, 3).map((n) => <p key={n.id} className="truncate border-b py-1.5 text-sm text-navy last:border-0">{n.text}</p>)}
-            </div>
-          )}
-          <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
-            <Stat icon={<Flame className="h-5 w-5 text-sun" />} value={streak} label="Días seguidos" />
-            <Stat icon={<BookOpen className="h-5 w-5 text-primary" />} value={items.data?.length ?? 0} label="Palabras" />
-            <Stat icon={<Trophy className="h-5 w-5 text-mint" />} value={done} label="Unidades" />
-          </div>
-        </aside>
-      </div>
+          );
+        })}
+      </section>
     </Page>
-  );
-}
-
-function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-3xl bg-card p-4 shadow-soft lg:flex-row lg:items-center lg:gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-muted">{icon}</span>
-      <div>
-        <p className="text-2xl font-extrabold text-navy">{value}</p>
-        <p className="text-xs text-muted-foreground">{label}</p>
-      </div>
-    </div>
-  );
-}
-
-function QuickLink({ to, img, icon, title, text, cls }: { to: "/chat" | "/speaking" | "/notes"; img?: string; icon?: React.ReactNode; title: string; text: string; cls: string }) {
-  return (
-    <Link to={to} className={cn("flex flex-col gap-2 rounded-3xl p-4 transition hover:-translate-y-0.5 lg:flex-row lg:items-center lg:gap-3", cls)}>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-card">
-        {img ? <img src={img} alt="" width={40} height={40} className="h-10 w-10 object-cover" /> : icon}
-      </span>
-      <span className="min-w-0">
-        <span className="block text-sm font-extrabold text-navy">{title}</span>
-        <span className="block truncate text-xs text-muted-foreground">{text}</span>
-      </span>
-    </Link>
   );
 }

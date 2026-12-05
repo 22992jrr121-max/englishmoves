@@ -44,7 +44,7 @@ function Onboarding() {
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase
       .from("profiles")
-      .update({ level, diagnostic_score: correct, job_description: job.trim(), goal: goal.trim() || null, onboarded: true, work_topics: [] })
+      .update({ level, level_daily: level, level_work: level, diagnostic_score: correct, job_description: job.trim(), goal: goal.trim() || null, onboarded: true, work_topics: [] })
       .eq("id", u.user!.id);
     setSaving(false);
     if (error) {

@@ -58,3 +58,48 @@ describe("level progression", () => {
     expect(examPassed(examScore(11, 15))).toBe(true);
   });
 });
+
+import { ofBlock, scenariosFor, SCENARIOS as ALL_SCENARIOS } from "@/lib/learning";
+
+describe("independent study spaces", () => {
+  it("keeps only the rows of the space being studied", () => {
+    const rows = [{ block: "daily", t: "sunbed" }, { block: "work", t: "deadline" }, { block: "general", t: "although" }, { block: null, t: "x" }];
+    expect(ofBlock(rows, "work").map((r) => r.t)).toEqual(["deadline"]);
+    expect(ofBlock(rows, "daily").map((r) => r.t)).toEqual(["sunbed"]);
+    expect(ofBlock(undefined, "general")).toEqual([]);
+  });
+
+  it("offers each space only its own speaking situations", () => {
+    expect(scenariosFor("daily")).toContain("holiday");
+    expect(scenariosFor("daily")).not.toContain("meeting");
+    expect(scenariosFor("work")).toContain("meeting");
+    expect(scenariosFor("work")).not.toContain("holiday");
+    for (const b of ["daily", "general", "work"] as const) {
+      expect(scenariosFor(b).length).toBeGreaterThan(0);
+      for (const id of scenariosFor(b)) expect(ALL_SCENARIOS[id].block).toBe(b);
+    }
+  });
+});
+
+import { levelFor, spaceLevelUp } from "@/lib/learning";
+
+describe("one level per space", () => {
+  const profile = { level: "B2", level_daily: "B1", level_work: "A2" };
+  it("reads a different level in each space", () => {
+    expect(levelFor(profile, "general")).toBe("B2");
+    expect(levelFor(profile, "daily")).toBe("B1");
+    expect(levelFor(profile, "work")).toBe("A2");
+  });
+  it("starts a space without its own level at the General level", () => {
+    expect(levelFor({ level: "B1", level_daily: null, level_work: null }, "work")).toBe("B1");
+  });
+  it("moves a space up after 6 finished lessons of its level averaging 70% or more", () => {
+    const lesson = (score: number, block = "work", level = "A2") => ({ block, level, status: "done", score });
+    const six = [80, 70, 75, 90, 60, 70].map((s) => lesson(s));
+    expect(spaceLevelUp(six, "work", "A2")).toMatchObject({ done: 6, next: "B1", ready: true });
+    expect(spaceLevelUp(six.slice(0, 5), "work", "A2").ready).toBe(false);
+    expect(spaceLevelUp([50, 60, 60, 70, 60, 60].map((s) => lesson(s)), "work", "A2").ready).toBe(false);
+    // lessons of another space or another level do not count
+    expect(spaceLevelUp([...six.slice(0, 5), lesson(90, "daily"), lesson(90, "work", "A1")], "work", "A2").ready).toBe(false);
+  });
+});

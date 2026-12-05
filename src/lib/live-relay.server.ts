@@ -111,12 +111,12 @@ export function handleLiveRequest(request: Request): Response {
   return new Response(null, response);
 }
 
-import { SCENARIOS, type ScenarioId } from "./learning";
+import { SCENARIOS, levelFor, type ScenarioId } from "./learning";
 import { verifyAccessToken } from "./server-auth.server";
 
 function conversationInstructions(scenario: ScenarioId, level: string, name: string, job: string) {
   const sc = SCENARIOS[scenario];
-  return `You are Emma, an English speaking-practice partner on GoEnglish!. Speak only English with a natural American accent.
+  return `You are Emma, an English speaking-practice partner on English Moves. Speak only English with a natural American accent.
 Role-play: you are ${sc.role}. Stay in this role.
 The student, ${name}, is a Spanish speaker at CEFR level ${level}. Their job: "${job}".
 Speak in short turns (1-3 sentences), at a pace and vocabulary suited to level ${level}; slower and simpler for A1-A2.
@@ -557,8 +557,8 @@ export function bindLiveConnection(
     const auth = await verifyAccessToken(typeof token === "string" ? token : null);
     if (!auth) throw new Error("Inicia sesión de nuevo para practicar.");
     const scenario: ScenarioId = typeof scenarioRaw === "string" && scenarioRaw in SCENARIOS ? (scenarioRaw as ScenarioId) : "day";
-    const { data: profile } = await auth.supabase.from("profiles").select("display_name, level, job_description").eq("id", auth.userId).maybeSingle();
-    const instructions = conversationInstructions(scenario, profile?.level ?? "A2", profile?.display_name ?? "the student", profile?.job_description ?? "unknown");
+    const { data: profile } = await auth.supabase.from("profiles").select("display_name, level, level_daily, level_work, job_description").eq("id", auth.userId).maybeSingle();
+    const instructions = conversationInstructions(scenario, levelFor(profile, SCENARIOS[scenario].block), profile?.display_name ?? "the student", profile?.job_description ?? "unknown");
     config.openingInstructions = `Start now in English, in your role. Greet ${profile?.display_name ?? "the student"} briefly and ask one simple opening question for the scenario, then listen.`.slice(0, 400);
     if (closing || browser.readyState !== 1) return;
     clearTimeout(startTimer);

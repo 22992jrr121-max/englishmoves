@@ -141,7 +141,7 @@ function UnitPage() {
               <p className="text-2xl font-extrabold text-navy">¡Unidad completada!</p>
               <p className="text-muted-foreground">Puntuación media: {scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : u.score ?? 0}%</p>
               <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-                <Link to="/review" className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 font-bold text-primary-foreground">Repasar lo difícil</Link>
+                <Link to="/block/$block/review" params={{ block }} className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 font-bold text-primary-foreground">Repasar lo difícil</Link>
                 <button onClick={() => { setIdx(0); setScores([]); setAnswered(false); }} className="h-12 rounded-full bg-card px-6 font-bold">Repetir</button>
               </div>
             </div>

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Page, Loading } from "@/components/Page";
 import { useProfile } from "@/lib/data";
-import { LEVELS } from "@/lib/learning";
+import { BLOCKS, COURSE_LEVELS, LEVELS, levelFor, type Block } from "@/lib/learning";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -19,7 +19,7 @@ function Profile() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [name, setName] = useState("");
-  const [level, setLevel] = useState("A2");
+  const [levels, setLevels] = useState<Record<Block, string>>({ daily: "A2", general: "A2", work: "A2" });
   const [job, setJob] = useState("");
   const [goal, setGoal] = useState("");
   const [saving, setSaving] = useState(false);
@@ -27,7 +27,7 @@ function Profile() {
   useEffect(() => {
     if (!profile.data) return;
     setName(profile.data.display_name ?? "");
-    setLevel(profile.data.level ?? "A2");
+    setLevels({ daily: levelFor(profile.data, "daily"), general: levelFor(profile.data, "general"), work: levelFor(profile.data, "work") });
     setJob(profile.data.job_description ?? "");
     setGoal(profile.data.goal ?? "");
   }, [profile.data]);
@@ -39,7 +39,7 @@ function Profile() {
     const jobChanged = job.trim() !== (profile.data?.job_description ?? "");
     const { error } = await supabase
       .from("profiles")
-      .update({ display_name: name, level, job_description: job.trim(), goal: goal || null, ...(jobChanged ? { work_topics: [] } : {}), updated_at: new Date().toISOString() })
+      .update({ display_name: name, level: levels.general, level_daily: levels.daily, level_work: levels.work, job_description: job.trim(), goal: goal || null, ...(jobChanged ? { work_topics: [] } : {}), updated_at: new Date().toISOString() })
       .eq("id", profile.data!.id);
     setSaving(false);
     if (error) {
@@ -58,18 +58,23 @@ function Profile() {
   }
 
   return (
-    <Page title="Tu perfil" action={<button onClick={signOut} className="inline-flex h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-bold"><LogOut className="h-4 w-4" /> Salir</button>}>
+    <Page title="Tu perfil" back action={<button onClick={signOut} className="inline-flex h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-bold"><LogOut className="h-4 w-4" /> Salir</button>}>
       <div className="mx-auto max-w-xl space-y-4 rounded-3xl bg-card p-5 shadow-soft sm:p-6">
         <label className="block text-sm font-semibold">Nombre
           <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-12 w-full rounded-2xl border-2 bg-background px-4 outline-none focus:border-primary" />
         </label>
         <div>
-          <p className="text-sm font-semibold">Nivel de inglés</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {LEVELS.map((l) => (
-              <button key={l} onClick={() => setLevel(l)} className={cn("h-11 w-14 rounded-full border-2 font-bold", l === level && "border-primary bg-cobalt-soft text-primary")}>{l}</button>
-            ))}
-          </div>
+          <p className="text-sm font-semibold">Tu nivel en cada espacio</p>
+          {(Object.keys(BLOCKS) as Block[]).map((b) => (
+            <div key={b} className="mt-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{BLOCKS[b].name}</p>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {(b === "general" ? COURSE_LEVELS : LEVELS).map((l) => (
+                  <button key={l} onClick={() => setLevels((v) => ({ ...v, [b]: l }))} aria-pressed={l === levels[b]} className={cn("h-11 w-14 rounded-full border-2 font-bold", l === levels[b] && "border-primary bg-cobalt-soft text-primary")}>{l}</button>
+                ))}
+              </div>
+            </div>
+          ))}
           <button onClick={() => navigate({ to: "/onboarding" })} className="mt-2 text-sm font-bold text-primary">Repetir el test de nivel</button>
         </div>
         <label className="block text-sm font-semibold">Tu puesto y tareas

@@ -5,9 +5,18 @@ export type Block = "daily" | "general" | "work";
 
 export const BLOCKS: Record<Block, { name: string; short: string; tagline: string }> = {
   daily: { name: "Inglés Cotidiano", short: "Cotidiano", tagline: "Expresiones reales para el día a día" },
-  general: { name: "Inglés General", short: "General", tagline: "Unidades estilo Cambridge A1–C2" },
+  general: { name: "Inglés General", short: "General", tagline: "Tu curso por unidades de A1 a C1" },
   work: { name: "Inglés para tu Trabajo", short: "Trabajo", tagline: "Vocabulario a medida de tu puesto" },
 };
+
+export function isBlock(x: unknown): x is Block {
+  return x === "daily" || x === "general" || x === "work";
+}
+
+/** Each study space is independent: only the rows of that space count in its review, notebook, history and progress. */
+export function ofBlock<T extends { block: string | null }>(rows: T[] | null | undefined, block: Block): T[] {
+  return (rows ?? []).filter((r) => r.block === block);
+}
 
 export type DiagnosticQuestion = { level: Level; q: string; options: string[]; answer: number };
 
@@ -186,12 +195,50 @@ export function examPassed(score: number) {
   return score >= EXAM_PASS;
 }
 
-// ---------- Live speaking scenarios ----------
+// ---------- One level per study space ----------
+type ProfileLevels = { level: string | null; level_daily: string | null; level_work: string | null } | null | undefined;
+
+/** The student's level inside one space: General uses the course level; Cotidiano and Trabajo keep their own. */
+export function levelFor(profile: ProfileLevels, block: Block): Level {
+  const raw = block === "daily" ? profile?.level_daily : block === "work" ? profile?.level_work : profile?.level;
+  const v = raw ?? profile?.level ?? "A2";
+  return (LEVELS as readonly string[]).includes(v) ? (v as Level) : "A2";
+}
+
+/** Lessons to finish at the current level of Cotidiano or Trabajo before moving up there. */
+export const SPACE_UNITS_TO_LEVEL_UP = 6;
+/** Average score (%) those lessons need. */
+export const SPACE_MIN_AVERAGE = 70;
+
+/** Level-up status of Cotidiano or Trabajo: counts only finished lessons of that space at its current level. */
+export function spaceLevelUp(units: { block: string; level: string | null; status: string; score: number | null }[], block: Block, level: Level) {
+  const done = units.filter((u) => u.block === block && u.level === level && u.status === "done");
+  const average = done.length ? Math.round(done.reduce((s, u) => s + (u.score ?? 0), 0) / done.length) : 0;
+  const i = LEVELS.indexOf(level);
+  const next = i >= 0 && i < LEVELS.length - 1 ? LEVELS[i + 1]! : null;
+  return { done: done.length, average, next, ready: next !== null && done.length >= SPACE_UNITS_TO_LEVEL_UP && average >= SPACE_MIN_AVERAGE };
+}
+
+// ---------- Live speaking scenarios (each belongs to one study space) ----------
 export const SCENARIOS = {
-  cafe: { title: "En la cafetería", emoji: "☕", role: "a friendly barista in a busy coffee shop taking the student's order" },
-  interview: { title: "Entrevista de trabajo", emoji: "💼", role: "a recruiter interviewing the student for a job related to their profession" },
-  meeting: { title: "Reunión de trabajo", emoji: "🧑‍💻", role: "a colleague in a work meeting discussing the student's current projects" },
-  doctor: { title: "En el médico", emoji: "🩺", role: "a doctor asking the student about their symptoms" },
-  day: { title: "Cuéntame tu día", emoji: "🌤️", role: "a friendly English friend asking how the student's day went" },
-} as const;
+  day: { block: "daily", title: "Cuéntame tu día", emoji: "🌤️", role: "a friendly English friend asking how the student's day went" },
+  holiday: { block: "daily", title: "De vacaciones", emoji: "🏖️", role: "a hotel receptionist at a beach resort checking the student in and recommending things to do on holiday" },
+  restaurant: { block: "daily", title: "En el restaurante", emoji: "🍝", role: "a waiter in a restaurant taking the student's order and answering questions about the menu" },
+  cafe: { block: "daily", title: "En la cafetería", emoji: "☕", role: "a friendly barista in a busy coffee shop taking the student's order" },
+  shopping: { block: "daily", title: "De compras", emoji: "🛍️", role: "a shop assistant in a clothes shop helping the student with sizes, prices and returns" },
+  doctor: { block: "daily", title: "En el médico", emoji: "🩺", role: "a doctor asking the student about their symptoms" },
+  meeting: { block: "work", title: "Reunión de equipo", emoji: "🧑‍💻", role: "a colleague in a work meeting discussing the student's current projects, deadlines and next steps" },
+  client: { block: "work", title: "Llamada con un cliente", emoji: "📞", role: "a client of the student's company on a call, asking about a service, a delay and the next steps" },
+  presentation: { block: "work", title: "Presentar tu trabajo", emoji: "📊", role: "a manager listening to the student present a project update from their job and asking follow-up questions" },
+  interview: { block: "work", title: "Entrevista de trabajo", emoji: "💼", role: "a recruiter interviewing the student for a job related to their profession" },
+  smalltalk: { block: "work", title: "Café con un compañero", emoji: "🤝", role: "an English-speaking colleague making small talk in the office kitchen about work, the week and the team" },
+  exam: { block: "general", title: "Speaking de examen", emoji: "🎓", role: "an examiner running a Cambridge-style speaking interview suited to the student's level: personal questions first, then asking for opinions on a general topic" },
+  opinion: { block: "general", title: "Dar tu opinión", emoji: "💬", role: "a study partner discussing a general topic (technology, travel, education or the environment), asking the student to give and justify opinions" },
+  grammar: { block: "general", title: "Dudas de gramática", emoji: "📘", role: "a patient English tutor who answers the student's grammar and vocabulary questions with one short explanation and an example, then asks them to try a sentence" },
+} as const satisfies Record<string, { block: Block; title: string; emoji: string; role: string }>;
 export type ScenarioId = keyof typeof SCENARIOS;
+
+/** Speaking situations offered inside one study space. */
+export function scenariosFor(block: Block): ScenarioId[] {
+  return (Object.keys(SCENARIOS) as ScenarioId[]).filter((id) => SCENARIOS[id].block === block);
+}

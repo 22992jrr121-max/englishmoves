@@ -1,6 +1,6 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { nextMastery } from "./learning";
+import { nextMastery, type Block } from "./learning";
 import type { CourseState, CourseUnit } from "./course";
 
 async function uid() {
@@ -136,11 +136,12 @@ export const useExams = () => useQuery(examsQuery);
 
 export function useAddNote() {
   const qc = useQueryClient();
-  return async (n: { text: string; source: string; source_label?: string | null; unit_id?: string | null }) => {
+  return async (n: { text: string; block: Block; source: string; source_label?: string | null; unit_id?: string | null }) => {
     const user_id = await uid();
     const { error } = await supabase.from("notes").insert({
       user_id,
       text: n.text.slice(0, 2000),
+      block: n.block,
       source: n.source,
       source_label: n.source_label ?? null,
       unit_id: n.unit_id ?? null,
@@ -169,12 +170,12 @@ export async function ensureCourseUnit(u: CourseUnit) {
 }
 
 /** Turns a note into a review card (learned_items row) so it enters smart review. */
-export async function noteToCard(note: { id: string; text: string; unit_id: string | null }, meaning: string) {
+export async function noteToCard(note: { id: string; text: string; unit_id: string | null; block: string }, meaning: string) {
   const user_id = await uid();
   const [term, ...rest] = note.text.split(/\s[-—=:]\s/);
   const { data, error } = await supabase
     .from("learned_items")
-    .insert({ user_id, unit_id: note.unit_id, block: "notes", term: (term ?? note.text).trim().slice(0, 200), meaning: meaning || rest.join(" ").trim() || "—", example: note.text.slice(0, 500) })
+    .insert({ user_id, unit_id: note.unit_id, block: note.block, term: (term ?? note.text).trim().slice(0, 200), meaning: meaning || rest.join(" ").trim() || "—", example: note.text.slice(0, 500) })
     .select("id")
     .single();
   if (error) throw error;

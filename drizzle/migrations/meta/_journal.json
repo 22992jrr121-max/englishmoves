@@ -15,6 +15,20 @@
       "when": 1792170717881,
       "tag": "0001_chat_notes_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796503177772,
+      "tag": "0002_separate_spaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796503342554,
+      "tag": "0003_level_per_space",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { UnitContent } from "./learning";
+import { levelFor, type Block, type UnitContent } from "./learning";
 
 const str = { type: "string" } as const;
 const strArr = { type: "array", items: str } as const;
@@ -78,8 +78,8 @@ export const generateUnit = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { generateJson } = await import("./ai.server");
     const { supabase, userId } = context;
-    const { data: profile } = await supabase.from("profiles").select("level, job_description").eq("id", userId).single();
-    const level = profile?.level ?? "A2";
+    const { data: profile } = await supabase.from("profiles").select("level, level_daily, level_work, job_description").eq("id", userId).single();
+    const level = levelFor(profile, data.block as Block);
     const job = profile?.job_description ?? "general office worker";
     try {
       const content = await generateJson<UnitContent>({
@@ -114,13 +114,13 @@ export const generateWorkTopics = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { generateJson } = await import("./ai.server");
     const { supabase, userId } = context;
-    const { data: profile } = await supabase.from("profiles").select("level, job_description").eq("id", userId).single();
+    const { data: profile } = await supabase.from("profiles").select("level, level_work, job_description").eq("id", userId).single();
     if (!profile?.job_description) return { topics: [], error: "Describe tu trabajo en tu perfil primero." };
     try {
       const out = await generateJson<{ topics: { title: string; description: string; emoji: string }[] }>({
         instructions:
           "You design workplace English syllabi for Spanish speakers. Titles and descriptions in Spanish, short. One emoji each.",
-        input: `Job: "${profile.job_description}". Level ${profile.level ?? "A2"}. Propose 8 practical topics ordered from most to least frequent in this person's daily work.`,
+        input: `Job: "${profile.job_description}". Level ${profile.level_work ?? profile.level ?? "A2"}. Propose 8 practical topics ordered from most to least frequent in this person's daily work.`,
         schemaName: "topics",
         schema: obj({ topics: { type: "array", items: obj({ title: str, description: str, emoji: str }) } }),
       });

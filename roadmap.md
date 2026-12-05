@@ -15,3 +15,5 @@
 - [ ] Subscription payments (later, per user)
 - [x] Rename platform and replace logo, favicon and PWA icons with English Moves
 - [x] Swap to the new open-book English Moves mark (CDN asset, favicon, apple-touch-icon, PWA icons + maskable)
+- [x] Three independent study spaces: picker home, per-space lessons, review, Emma chat, calls, notebook, progress
+- [x] Independent level per space (General by exam; Cotidiano and Trabajo with their own level-up)

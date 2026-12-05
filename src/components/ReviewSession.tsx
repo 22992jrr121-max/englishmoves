@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CONSOLIDATED, type Exercise } from "@/lib/learning";
+import { BLOCKS, CONSOLIDATED, ofBlock, type Block, type Exercise } from "@/lib/learning";
 import { useAttempts, useItems, useRecordAttempt } from "@/lib/data";
 import { ExerciseCard, type Feedback } from "./lesson";
 import { Empty, Loading } from "./Page";
@@ -38,7 +38,8 @@ export function buildReview(items: Item[], failed: { prompt: string; expected: s
   return out;
 }
 
-export function ReviewSession({ count = 8, compact = false }: { count?: number; compact?: boolean }) {
+/** Adaptive review of one study space: only what was learned (and failed) in that space. */
+export function ReviewSession({ block, count = 8, compact = false }: { block: Block; count?: number; compact?: boolean }) {
   const items = useItems();
   const attempts = useAttempts();
   const record = useRecordAttempt();
@@ -49,16 +50,16 @@ export function ReviewSession({ count = 8, compact = false }: { count?: number; 
 
   const questions = useMemo(() => {
     if (!items.data || !attempts.data) return [];
-    const failed = attempts.data.filter((a) => !a.correct);
-    return buildReview(items.data as Item[], failed, count);
+    const failed = ofBlock(attempts.data, block).filter((a) => !a.correct);
+    return buildReview(ofBlock(items.data, block) as Item[], failed, count);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items.data?.length, attempts.data?.length === 0, seed, count]);
+  }, [items.data?.length, attempts.data?.length === 0, seed, count, block]);
 
   if (items.isLoading || attempts.isLoading) return <Loading />;
   if (!questions.length)
     return (
-      <Empty title="Aún no hay nada que repasar" text="Completa tu primera lección y aquí aparecerán ejercicios sobre lo que más te cuesta.">
-        <Link to="/block/$block" params={{ block: "daily" }} className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground">Empezar una lección</Link>
+      <Empty title="Aún no hay nada que repasar" text={`Completa tu primera lección de ${BLOCKS[block].name} y aquí aparecerán ejercicios sobre lo que más te cuesta en este espacio.`}>
+        <Link to="/block/$block" params={{ block }} className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground">Empezar una lección</Link>
       </Empty>
     );
 
@@ -89,7 +90,7 @@ export function ReviewSession({ count = 8, compact = false }: { count?: number; 
             await record({
               item_id: q.item?.id,
               unit_id: q.item?.unit_id ?? q.unit_id ?? null,
-              block: q.item?.block ?? q.block ?? null,
+              block,
               exercise_type: q.ex.type,
               prompt: q.ex.prompt,
               answer,

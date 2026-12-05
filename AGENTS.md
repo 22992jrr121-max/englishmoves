@@ -19,3 +19,7 @@
 - Level-up exams are graded/recorded only by the `submitExam` server function (admin insert into `level_exams`, profile level update), so students cannot write exam results directly.
 - General English is the student's own static course in `src/content/course/` (per-level JSON loaded on demand via `src/lib/course.ts`); progress lives in a `units` row per course unit (`topic` = unit code, `content` = CourseState) so review/history keep working — no AI generation for this block.
 - The level exam uses `content/course/exam-tasks.json` only on the server (`generateExam` strips answers, `submitExam` grades) so solutions never reach the browser.
+- Each study space (`daily`, `general`, `work`) is isolated: its pages are children of `src/routes/_authenticated/block.$block.tsx` (lessons, review, chat, speaking, notes, progress, history) and every list filters rows with `ofBlock` — so vocabulary, notes, Emma's conversation and stats never mix between spaces.
+- The current space comes from `useSpace()` (`src/hooks/use-space.ts`, derived from the URL); the layout shows the space bar, dock and notebook only inside a space, and `/home` is the space picker.
+- `notes.block` and `chat_messages.block` store the space; `/api/chat` requires `block` in the body and picks Emma's topic focus from it; speaking scenarios carry their `block` in `SCENARIOS`.
+- Levels are per space: `profiles.level` (General, changed only by the exam), `level_daily`, `level_work`; always read them with `levelFor(profile, block)`.

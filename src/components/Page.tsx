@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { Logo } from "./Logo";
 
-export function Page({ title, subtitle, children, action }: { title?: string; subtitle?: string; children: ReactNode; action?: ReactNode }) {
+export function Page({ title, subtitle, children, action, back }: { title?: string; subtitle?: string; children: ReactNode; action?: ReactNode; back?: boolean }) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-6">
       <div className="mb-5 flex items-center justify-between">
         <Logo />
         {action}
       </div>
+      {back && <Link to="/home" className="mb-3 inline-flex items-center gap-1 text-sm font-bold text-primary"><ArrowLeft className="h-4 w-4" /> Volver al inicio</Link>}
       {title && (
         <div className="mb-5">
           <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">{title}</h1>

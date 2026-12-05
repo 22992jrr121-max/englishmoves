@@ -95,7 +95,7 @@ function ExamPage() {
           <p className="mt-2 text-lg font-extrabold text-navy">{result.passed ? `¡Enhorabuena! Ahora eres ${result.newLevel}` : "Casi lo tienes"}</p>
           <p className="mt-1 text-sm text-muted-foreground">{result.passed ? "Se han abierto las unidades del nuevo nivel." : `Necesitas un ${EXAM_PASS} %. Revisa las soluciones abajo, haz el repaso inteligente y vuelve a intentarlo.`}</p>
           <div className="mt-5 flex justify-center gap-2">
-            <Link to="/home" className="inline-flex h-12 items-center rounded-full bg-primary px-6 font-bold text-primary-foreground">Ir al inicio</Link>
+            <Link to="/block/$block" params={{ block: "general" }} className="inline-flex h-12 items-center rounded-full bg-primary px-6 font-bold text-primary-foreground">Ir a las unidades</Link>
             {!result.passed && <button onClick={begin} className="inline-flex h-12 items-center gap-2 rounded-full bg-card px-5 font-bold text-primary"><RotateCcw className="h-4 w-4" /> Repetir</button>}
           </div>
         </div>

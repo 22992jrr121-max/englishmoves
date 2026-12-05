@@ -80,6 +80,7 @@ export type Database = {
       }
       chat_messages: {
         Row: {
+          block: string
           correction: Json | null
           created_at: string
           id: string
@@ -90,6 +91,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          block?: string
           correction?: Json | null
           created_at?: string
           id?: string
@@ -99,6 +101,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          block?: string
           correction?: Json | null
           created_at?: string
           id?: string
@@ -193,6 +196,7 @@ export type Database = {
       }
       notes: {
         Row: {
+          block: string
           created_at: string
           id: string
           item_id: string | null
@@ -204,6 +208,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          block?: string
           created_at?: string
           id?: string
           item_id?: string | null
@@ -214,6 +219,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          block?: string
           created_at?: string
           id?: string
           item_id?: string | null
@@ -234,6 +240,8 @@ export type Database = {
           id: string
           job_description: string | null
           level: string | null
+          level_daily: string | null
+          level_work: string | null
           onboarded: boolean
           updated_at: string
           work_topics: NonNullable<Json>
@@ -247,6 +255,8 @@ export type Database = {
           id: string
           job_description?: string | null
           level?: string | null
+          level_daily?: string | null
+          level_work?: string | null
           onboarded?: boolean
           updated_at?: string
           work_topics?: NonNullable<Json>
@@ -259,6 +269,8 @@ export type Database = {
           id?: string
           job_description?: string | null
           level?: string | null
+          level_daily?: string | null
+          level_work?: string | null
           onboarded?: boolean
           updated_at?: string
           work_topics?: NonNullable<Json>

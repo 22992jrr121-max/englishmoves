@@ -26,6 +26,13 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedBlockBlockRouteImport } from './routes/_authenticated/block.$block'
 import { Route as AuthenticatedCourseCodeRouteImport } from './routes/_authenticated/course.$code'
 import { Route as AuthenticatedUnitIdRouteImport } from './routes/_authenticated/unit.$id'
+import { Route as AuthenticatedBlockBlockIndexRouteImport } from './routes/_authenticated/block.$block.index'
+import { Route as AuthenticatedBlockBlockChatRouteImport } from './routes/_authenticated/block.$block.chat'
+import { Route as AuthenticatedBlockBlockHistoryRouteImport } from './routes/_authenticated/block.$block.history'
+import { Route as AuthenticatedBlockBlockNotesRouteImport } from './routes/_authenticated/block.$block.notes'
+import { Route as AuthenticatedBlockBlockProgressRouteImport } from './routes/_authenticated/block.$block.progress'
+import { Route as AuthenticatedBlockBlockReviewRouteImport } from './routes/_authenticated/block.$block.review'
+import { Route as AuthenticatedBlockBlockSpeakingRouteImport } from './routes/_authenticated/block.$block.speaking'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -111,6 +118,48 @@ const AuthenticatedUnitIdRoute = AuthenticatedUnitIdRouteImport.update({
   path: '/unit/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBlockBlockIndexRoute =
+  AuthenticatedBlockBlockIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedBlockBlockRoute,
+  } as any)
+const AuthenticatedBlockBlockChatRoute =
+  AuthenticatedBlockBlockChatRouteImport.update({
+    id: '/chat',
+    path: '/chat',
+    getParentRoute: () => AuthenticatedBlockBlockRoute,
+  } as any)
+const AuthenticatedBlockBlockHistoryRoute =
+  AuthenticatedBlockBlockHistoryRouteImport.update({
+    id: '/history',
+    path: '/history',
+    getParentRoute: () => AuthenticatedBlockBlockRoute,
+  } as any)
+const AuthenticatedBlockBlockNotesRoute =
+  AuthenticatedBlockBlockNotesRouteImport.update({
+    id: '/notes',
+    path: '/notes',
+    getParentRoute: () => AuthenticatedBlockBlockRoute,
+  } as any)
+const AuthenticatedBlockBlockProgressRoute =
+  AuthenticatedBlockBlockProgressRouteImport.update({
+    id: '/progress',
+    path: '/progress',
+    getParentRoute: () => AuthenticatedBlockBlockRoute,
+  } as any)
+const AuthenticatedBlockBlockReviewRoute =
+  AuthenticatedBlockBlockReviewRouteImport.update({
+    id: '/review',
+    path: '/review',
+    getParentRoute: () => AuthenticatedBlockBlockRoute,
+  } as any)
+const AuthenticatedBlockBlockSpeakingRoute =
+  AuthenticatedBlockBlockSpeakingRouteImport.update({
+    id: '/speaking',
+    path: '/speaking',
+    getParentRoute: () => AuthenticatedBlockBlockRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -126,9 +175,16 @@ export interface FileRoutesByFullPath {
   '/review': typeof AuthenticatedReviewRoute
   '/speaking': typeof AuthenticatedSpeakingRoute
   '/api/chat': typeof ApiChatRoute
-  '/block/$block': typeof AuthenticatedBlockBlockRoute
+  '/block/$block': typeof AuthenticatedBlockBlockRouteWithChildren
   '/course/$code': typeof AuthenticatedCourseCodeRoute
   '/unit/$id': typeof AuthenticatedUnitIdRoute
+  '/block/$block/chat': typeof AuthenticatedBlockBlockChatRoute
+  '/block/$block/history': typeof AuthenticatedBlockBlockHistoryRoute
+  '/block/$block/notes': typeof AuthenticatedBlockBlockNotesRoute
+  '/block/$block/progress': typeof AuthenticatedBlockBlockProgressRoute
+  '/block/$block/review': typeof AuthenticatedBlockBlockReviewRoute
+  '/block/$block/speaking': typeof AuthenticatedBlockBlockSpeakingRoute
+  '/block/$block/': typeof AuthenticatedBlockBlockIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -144,9 +200,15 @@ export interface FileRoutesByTo {
   '/review': typeof AuthenticatedReviewRoute
   '/speaking': typeof AuthenticatedSpeakingRoute
   '/api/chat': typeof ApiChatRoute
-  '/block/$block': typeof AuthenticatedBlockBlockRoute
   '/course/$code': typeof AuthenticatedCourseCodeRoute
   '/unit/$id': typeof AuthenticatedUnitIdRoute
+  '/block/$block/chat': typeof AuthenticatedBlockBlockChatRoute
+  '/block/$block/history': typeof AuthenticatedBlockBlockHistoryRoute
+  '/block/$block/notes': typeof AuthenticatedBlockBlockNotesRoute
+  '/block/$block/progress': typeof AuthenticatedBlockBlockProgressRoute
+  '/block/$block/review': typeof AuthenticatedBlockBlockReviewRoute
+  '/block/$block/speaking': typeof AuthenticatedBlockBlockSpeakingRoute
+  '/block/$block': typeof AuthenticatedBlockBlockIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -164,9 +226,16 @@ export interface FileRoutesById {
   '/_authenticated/review': typeof AuthenticatedReviewRoute
   '/_authenticated/speaking': typeof AuthenticatedSpeakingRoute
   '/api/chat': typeof ApiChatRoute
-  '/_authenticated/block/$block': typeof AuthenticatedBlockBlockRoute
+  '/_authenticated/block/$block': typeof AuthenticatedBlockBlockRouteWithChildren
   '/_authenticated/course/$code': typeof AuthenticatedCourseCodeRoute
   '/_authenticated/unit/$id': typeof AuthenticatedUnitIdRoute
+  '/_authenticated/block/$block/chat': typeof AuthenticatedBlockBlockChatRoute
+  '/_authenticated/block/$block/history': typeof AuthenticatedBlockBlockHistoryRoute
+  '/_authenticated/block/$block/notes': typeof AuthenticatedBlockBlockNotesRoute
+  '/_authenticated/block/$block/progress': typeof AuthenticatedBlockBlockProgressRoute
+  '/_authenticated/block/$block/review': typeof AuthenticatedBlockBlockReviewRoute
+  '/_authenticated/block/$block/speaking': typeof AuthenticatedBlockBlockSpeakingRoute
+  '/_authenticated/block/$block/': typeof AuthenticatedBlockBlockIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -187,6 +256,13 @@ export interface FileRouteTypes {
     | '/block/$block'
     | '/course/$code'
     | '/unit/$id'
+    | '/block/$block/chat'
+    | '/block/$block/history'
+    | '/block/$block/notes'
+    | '/block/$block/progress'
+    | '/block/$block/review'
+    | '/block/$block/speaking'
+    | '/block/$block/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -202,9 +278,15 @@ export interface FileRouteTypes {
     | '/review'
     | '/speaking'
     | '/api/chat'
-    | '/block/$block'
     | '/course/$code'
     | '/unit/$id'
+    | '/block/$block/chat'
+    | '/block/$block/history'
+    | '/block/$block/notes'
+    | '/block/$block/progress'
+    | '/block/$block/review'
+    | '/block/$block/speaking'
+    | '/block/$block'
   id:
     | '__root__'
     | '/'
@@ -224,6 +306,13 @@ export interface FileRouteTypes {
     | '/_authenticated/block/$block'
     | '/_authenticated/course/$code'
     | '/_authenticated/unit/$id'
+    | '/_authenticated/block/$block/chat'
+    | '/_authenticated/block/$block/history'
+    | '/_authenticated/block/$block/notes'
+    | '/_authenticated/block/$block/progress'
+    | '/_authenticated/block/$block/review'
+    | '/_authenticated/block/$block/speaking'
+    | '/_authenticated/block/$block/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -354,8 +443,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUnitIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/block/$block/': {
+      id: '/_authenticated/block/$block/'
+      path: '/'
+      fullPath: '/block/$block/'
+      preLoaderRoute: typeof AuthenticatedBlockBlockIndexRouteImport
+      parentRoute: typeof AuthenticatedBlockBlockRoute
+    }
+    '/_authenticated/block/$block/chat': {
+      id: '/_authenticated/block/$block/chat'
+      path: '/chat'
+      fullPath: '/block/$block/chat'
+      preLoaderRoute: typeof AuthenticatedBlockBlockChatRouteImport
+      parentRoute: typeof AuthenticatedBlockBlockRoute
+    }
+    '/_authenticated/block/$block/history': {
+      id: '/_authenticated/block/$block/history'
+      path: '/history'
+      fullPath: '/block/$block/history'
+      preLoaderRoute: typeof AuthenticatedBlockBlockHistoryRouteImport
+      parentRoute: typeof AuthenticatedBlockBlockRoute
+    }
+    '/_authenticated/block/$block/notes': {
+      id: '/_authenticated/block/$block/notes'
+      path: '/notes'
+      fullPath: '/block/$block/notes'
+      preLoaderRoute: typeof AuthenticatedBlockBlockNotesRouteImport
+      parentRoute: typeof AuthenticatedBlockBlockRoute
+    }
+    '/_authenticated/block/$block/progress': {
+      id: '/_authenticated/block/$block/progress'
+      path: '/progress'
+      fullPath: '/block/$block/progress'
+      preLoaderRoute: typeof AuthenticatedBlockBlockProgressRouteImport
+      parentRoute: typeof AuthenticatedBlockBlockRoute
+    }
+    '/_authenticated/block/$block/review': {
+      id: '/_authenticated/block/$block/review'
+      path: '/review'
+      fullPath: '/block/$block/review'
+      preLoaderRoute: typeof AuthenticatedBlockBlockReviewRouteImport
+      parentRoute: typeof AuthenticatedBlockBlockRoute
+    }
+    '/_authenticated/block/$block/speaking': {
+      id: '/_authenticated/block/$block/speaking'
+      path: '/speaking'
+      fullPath: '/block/$block/speaking'
+      preLoaderRoute: typeof AuthenticatedBlockBlockSpeakingRouteImport
+      parentRoute: typeof AuthenticatedBlockBlockRoute
+    }
   }
 }
+
+interface AuthenticatedBlockBlockRouteChildren {
+  AuthenticatedBlockBlockChatRoute: typeof AuthenticatedBlockBlockChatRoute
+  AuthenticatedBlockBlockHistoryRoute: typeof AuthenticatedBlockBlockHistoryRoute
+  AuthenticatedBlockBlockNotesRoute: typeof AuthenticatedBlockBlockNotesRoute
+  AuthenticatedBlockBlockProgressRoute: typeof AuthenticatedBlockBlockProgressRoute
+  AuthenticatedBlockBlockReviewRoute: typeof AuthenticatedBlockBlockReviewRoute
+  AuthenticatedBlockBlockSpeakingRoute: typeof AuthenticatedBlockBlockSpeakingRoute
+  AuthenticatedBlockBlockIndexRoute: typeof AuthenticatedBlockBlockIndexRoute
+}
+
+const AuthenticatedBlockBlockRouteChildren: AuthenticatedBlockBlockRouteChildren =
+  {
+    AuthenticatedBlockBlockChatRoute: AuthenticatedBlockBlockChatRoute,
+    AuthenticatedBlockBlockHistoryRoute: AuthenticatedBlockBlockHistoryRoute,
+    AuthenticatedBlockBlockNotesRoute: AuthenticatedBlockBlockNotesRoute,
+    AuthenticatedBlockBlockProgressRoute: AuthenticatedBlockBlockProgressRoute,
+    AuthenticatedBlockBlockReviewRoute: AuthenticatedBlockBlockReviewRoute,
+    AuthenticatedBlockBlockSpeakingRoute: AuthenticatedBlockBlockSpeakingRoute,
+    AuthenticatedBlockBlockIndexRoute: AuthenticatedBlockBlockIndexRoute,
+  }
+
+const AuthenticatedBlockBlockRouteWithChildren =
+  AuthenticatedBlockBlockRoute._addFileChildren(
+    AuthenticatedBlockBlockRouteChildren,
+  )
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
@@ -368,7 +532,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
   AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
   AuthenticatedSpeakingRoute: typeof AuthenticatedSpeakingRoute
-  AuthenticatedBlockBlockRoute: typeof AuthenticatedBlockBlockRoute
+  AuthenticatedBlockBlockRoute: typeof AuthenticatedBlockBlockRouteWithChildren
   AuthenticatedCourseCodeRoute: typeof AuthenticatedCourseCodeRoute
   AuthenticatedUnitIdRoute: typeof AuthenticatedUnitIdRoute
 }
@@ -384,7 +548,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
   AuthenticatedReviewRoute: AuthenticatedReviewRoute,
   AuthenticatedSpeakingRoute: AuthenticatedSpeakingRoute,
-  AuthenticatedBlockBlockRoute: AuthenticatedBlockBlockRoute,
+  AuthenticatedBlockBlockRoute: AuthenticatedBlockBlockRouteWithChildren,
   AuthenticatedCourseCodeRoute: AuthenticatedCourseCodeRoute,
   AuthenticatedUnitIdRoute: AuthenticatedUnitIdRoute,
 }
