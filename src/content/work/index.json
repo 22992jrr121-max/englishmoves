@@ -1,0 +1,376 @@
+{
+ "areas": [
+  {
+   "id": "auditoria-crr3",
+   "prefix": "CRR3",
+   "title": "Auditoría interna · CRR3",
+   "emoji": "🏦",
+   "audience": "Profesionales de auditoría interna que revisan modelos de riesgo de crédito bajo el marco CRR/CRR3.",
+   "scope": "Casos ficticios centrados en IRB, PD, LGD, EAD, datos, gobierno, evidencia y hallazgos. Las referencias regulatorias son puntos de lectura, no dictámenes sobre cumplimiento.",
+   "job_en": "Internal auditor who reviews credit risk models (IRB, PD, LGD, EAD) under the CRR/CRR3 framework",
+   "privacy": "Usa solo casos ficticios. No pidas datos reales de clientes, resultados internos ni documentos confidenciales.",
+   "placement": {
+    "purpose": "Orientar el nivel de entrada; no es una certificación MCER.",
+    "method": "Responde sin consultar modelos. Valora claridad, gramática, terminología y capacidad de justificar una decisión. Empieza por A1 y continúa hasta el primer nivel que resulte claramente difícil; también puedes elegir nivel directamente.",
+    "tasks": [
+     {
+      "level": "A1",
+      "prompt": "Tell the model owner who you are and what you review.",
+      "minimum": "Dos frases claras: identidad o función y objeto de revisión."
+     },
+     {
+      "level": "A2",
+      "prompt": "You received a loan extract, but not the data dictionary. Write a polite two-sentence request.",
+      "minimum": "Agradece lo recibido, pide el documento pendiente y explica por qué lo necesitas."
+     },
+     {
+      "level": "B1",
+      "prompt": "The development dataset and production extract have different account counts. Explain what you would request before concluding.",
+      "minimum": "Describe la diferencia, pide conciliación y evita una conclusión prematura."
+     },
+     {
+      "level": "B2",
+      "prompt": "The overall account count matches, but two segments have offsetting differences. Challenge the owner's claim that the reconciliation is complete.",
+      "minimum": "Explica por qué el total no basta y pide trazabilidad por registro con tono profesional."
+     },
+     {
+      "level": "C1",
+      "prompt": "Defend a risk-based audit plan when two rating systems have equal exposure but different model-change and validation histories.",
+      "minimum": "Prioriza con varios factores, define alcance proporcional y expresa qué nueva evidencia podría cambiarlo."
+     },
+     {
+      "level": "C2",
+      "prompt": "Management disputes the severity of a model change-control finding because no capital error has been identified. Respond, acknowledge the uncertainty and agree a fair next step.",
+      "minimum": "Concilia hecho y riesgo potencial, matiza severidad, acepta evidencia nueva y concreta una prueba de cierre."
+     }
+    ]
+   }
+  }
+ ],
+ "units": [
+  {
+   "id": "CRR3-A1-01",
+   "area": "auditoria-crr3",
+   "level": "A1",
+   "order": 1,
+   "title": "Presentarte como auditora interna",
+   "scenario": "Primer día de una revisión: presentarte a la responsable del modelo.",
+   "minutes": 25
+  },
+  {
+   "id": "CRR3-A1-02",
+   "area": "auditoria-crr3",
+   "level": "A1",
+   "order": 2,
+   "title": "Pedir un documento y confirmar su recepción",
+   "scenario": "Necesitas la documentación del modelo para empezar la revisión.",
+   "minutes": 25
+  },
+  {
+   "id": "CRR3-A1-03",
+   "area": "auditoria-crr3",
+   "level": "A1",
+   "order": 3,
+   "title": "Identificar PD y una hipótesis sencilla",
+   "scenario": "En la ficha del modelo aparece una PD y una hipótesis que debes mencionar.",
+   "minutes": 25
+  },
+  {
+   "id": "CRR3-A1-04",
+   "area": "auditoria-crr3",
+   "level": "A1",
+   "order": 4,
+   "title": "Distinguir LGD, EAD y un dato faltante",
+   "scenario": "Una tabla de parámetros incluye LGD y EAD, pero falta un valor.",
+   "minutes": 25
+  },
+  {
+   "id": "CRR3-A1-05",
+   "area": "auditoria-crr3",
+   "level": "A1",
+   "order": 5,
+   "title": "Leer el nombre de la norma y sus siglas",
+   "scenario": "Debes reconocer CRR3 en una conversación de trabajo.",
+   "minutes": 25
+  },
+  {
+   "id": "CRR3-A1-06",
+   "area": "auditoria-crr3",
+   "level": "A1",
+   "order": 6,
+   "title": "Dar una actualización de estado",
+   "scenario": "En una reunión breve debes contar qué has revisado y qué necesitas.",
+   "minutes": 25
+  },
+  {
+   "id": "CRR3-A2-01",
+   "area": "auditoria-crr3",
+   "level": "A2",
+   "order": 1,
+   "title": "Preparar la reunión inicial de auditoría",
+   "scenario": "Organizas la reunión de apertura con desarrollo, validación y negocio.",
+   "minutes": 30
+  },
+  {
+   "id": "CRR3-A2-02",
+   "area": "auditoria-crr3",
+   "level": "A2",
+   "order": 2,
+   "title": "Seguir una solicitud de evidencias",
+   "scenario": "La extracción de datos llegó, pero aún no has recibido el diccionario de variables.",
+   "minutes": 30
+  },
+  {
+   "id": "CRR3-A2-03",
+   "area": "auditoria-crr3",
+   "level": "A2",
+   "order": 3,
+   "title": "Explicar una hipótesis de datos del modelo PD",
+   "scenario": "Durante una revisión de PD, detectas que el equipo excluyó registros sin fecha.",
+   "minutes": 30
+  },
+  {
+   "id": "CRR3-A2-04",
+   "area": "auditoria-crr3",
+   "level": "A2",
+   "order": 4,
+   "title": "Preguntar por la recuperación y la LGD",
+   "scenario": "Una tabla de LGD muestra recuperaciones, pero no se indica el periodo cubierto.",
+   "minutes": 30
+  },
+  {
+   "id": "CRR3-A2-05",
+   "area": "auditoria-crr3",
+   "level": "A2",
+   "order": 5,
+   "title": "Diferenciar requisito, práctica y evidencia",
+   "scenario": "Al leer un resumen de CRR3, separas lo que exige la norma de lo que hace el banco.",
+   "minutes": 30
+  },
+  {
+   "id": "CRR3-A2-06",
+   "area": "auditoria-crr3",
+   "level": "A2",
+   "order": 6,
+   "title": "Comunicar una observación sin exagerar",
+   "scenario": "Has visto un documento sin firma y necesitas verificar si se aprobó.",
+   "minutes": 30
+  },
+  {
+   "id": "CRR3-B1-01",
+   "area": "auditoria-crr3",
+   "level": "B1",
+   "order": 1,
+   "title": "Definir el alcance de una revisión IRB",
+   "scenario": "Preparas el alcance de una revisión del sistema de rating de empresas.",
+   "minutes": 35
+  },
+  {
+   "id": "CRR3-B1-02",
+   "area": "auditoria-crr3",
+   "level": "B1",
+   "order": 2,
+   "title": "Comprobar trazabilidad y calidad de datos",
+   "scenario": "Comparas una extracción de producción con el conjunto usado para desarrollar el modelo.",
+   "minutes": 35
+  },
+  {
+   "id": "CRR3-B1-03",
+   "area": "auditoria-crr3",
+   "level": "B1",
+   "order": 3,
+   "title": "Cuestionar un supuesto de calibración PD",
+   "scenario": "El equipo ha excluido un año de crisis de la muestra de calibración.",
+   "minutes": 35
+  },
+  {
+   "id": "CRR3-B1-04",
+   "area": "auditoria-crr3",
+   "level": "B1",
+   "order": 4,
+   "title": "Analizar una hipótesis de recuperación en LGD",
+   "scenario": "El modelo LGD usa una ventana fija para registrar recuperaciones.",
+   "minutes": 35
+  },
+  {
+   "id": "CRR3-B1-05",
+   "area": "auditoria-crr3",
+   "level": "B1",
+   "order": 5,
+   "title": "Leer una obligación y convertirla en prueba",
+   "scenario": "Utilizas el artículo 191 del CRR como punto de partida para planificar la auditoría.",
+   "minutes": 35
+  },
+  {
+   "id": "CRR3-B1-06",
+   "area": "auditoria-crr3",
+   "level": "B1",
+   "order": 6,
+   "title": "Redactar un hallazgo preliminar con evidencia",
+   "scenario": "La conciliación de datos no se conserva y necesitas discutir la observación.",
+   "minutes": 35
+  },
+  {
+   "id": "CRR3-B2-01",
+   "area": "auditoria-crr3",
+   "level": "B2",
+   "order": 1,
+   "title": "Conducir una entrevista sobre gobierno del modelo",
+   "scenario": "Entrevistas al equipo de desarrollo para delimitar responsabilidades y escalados.",
+   "minutes": 40
+  },
+  {
+   "id": "CRR3-B2-02",
+   "area": "auditoria-crr3",
+   "level": "B2",
+   "order": 2,
+   "title": "Evaluar una conciliación de datos insuficiente",
+   "scenario": "El equipo aporta una conciliación agregada que oculta diferencias por segmento.",
+   "minutes": 40
+  },
+  {
+   "id": "CRR3-B2-03",
+   "area": "auditoria-crr3",
+   "level": "B2",
+   "order": 3,
+   "title": "Debatir supuestos de representatividad en PD",
+   "scenario": "Un modelo PD se desarrolló con datos de una cartera antigua y se aplica a una nueva.",
+   "minutes": 40
+  },
+  {
+   "id": "CRR3-B2-04",
+   "area": "auditoria-crr3",
+   "level": "B2",
+   "order": 4,
+   "title": "Cuestionar una hipótesis de disposición en EAD",
+   "scenario": "El modelo EAD usa una pauta histórica de disposiciones para una cartera renovable que ha cambiado.",
+   "minutes": 40
+  },
+  {
+   "id": "CRR3-B2-05",
+   "area": "auditoria-crr3",
+   "level": "B2",
+   "order": 5,
+   "title": "Explicar IRB, método estándar y output floor",
+   "scenario": "Un colega pide una explicación en inglés del output floor de CRR3.",
+   "minutes": 40
+  },
+  {
+   "id": "CRR3-B2-06",
+   "area": "auditoria-crr3",
+   "level": "B2",
+   "order": 6,
+   "title": "Negociar una acción correctora verificable",
+   "scenario": "La propuesta de remediación dice solo 'mejorar la documentación'.",
+   "minutes": 40
+  },
+  {
+   "id": "CRR3-C1-01",
+   "area": "auditoria-crr3",
+   "level": "C1",
+   "order": 1,
+   "title": "Defender un plan de auditoría basado en riesgos",
+   "scenario": "Debes justificar ante dirección por qué priorizas dos sistemas de rating.",
+   "minutes": 45
+  },
+  {
+   "id": "CRR3-C1-02",
+   "area": "auditoria-crr3",
+   "level": "C1",
+   "order": 2,
+   "title": "Seguir el linaje de datos hasta el parámetro",
+   "scenario": "Una variable de entrada cambia entre el sistema de origen y el cálculo de PD.",
+   "minutes": 45
+  },
+  {
+   "id": "CRR3-C1-03",
+   "area": "auditoria-crr3",
+   "level": "C1",
+   "order": 3,
+   "title": "Evaluar conservadurismo y límites de una estimación PD",
+   "scenario": "La calibración incorpora un ajuste conservador por datos incompletos.",
+   "minutes": 45
+  },
+  {
+   "id": "CRR3-C1-04",
+   "area": "auditoria-crr3",
+   "level": "C1",
+   "order": 4,
+   "title": "Cuestionar una LGD downturn con evidencia divergente",
+   "scenario": "La selección de un periodo adverso de LGD no coincide con la experiencia de una subcartera.",
+   "minutes": 45
+  },
+  {
+   "id": "CRR3-C1-05",
+   "area": "auditoria-crr3",
+   "level": "C1",
+   "order": 5,
+   "title": "Separar texto normativo, guía y política interna",
+   "scenario": "Dos equipos citan fuentes distintas para defender una interpretación CRR3.",
+   "minutes": 45
+  },
+  {
+   "id": "CRR3-C1-06",
+   "area": "auditoria-crr3",
+   "level": "C1",
+   "order": 6,
+   "title": "Presentar un hallazgo al comité de auditoría",
+   "scenario": "Tienes dos minutos para explicar una debilidad de control con impacto aún no cuantificado.",
+   "minutes": 45
+  },
+  {
+   "id": "CRR3-C2-01",
+   "area": "auditoria-crr3",
+   "level": "C2",
+   "order": 1,
+   "title": "Replantear el alcance ante señales contradictorias",
+   "scenario": "A mitad de auditoría aparecen resultados de validación tranquilizadores y un incidente de datos relevante.",
+   "minutes": 50
+  },
+  {
+   "id": "CRR3-C2-02",
+   "area": "auditoria-crr3",
+   "level": "C2",
+   "order": 2,
+   "title": "Auditar un modelo con proveedor externo y acceso limitado",
+   "scenario": "El banco usa un componente de un proveedor cuya lógica no puede inspeccionar íntegramente.",
+   "minutes": 50
+  },
+  {
+   "id": "CRR3-C2-03",
+   "area": "auditoria-crr3",
+   "level": "C2",
+   "order": 3,
+   "title": "Resolver interpretaciones rivales de un supuesto PD",
+   "scenario": "Desarrollo y validación discrepan sobre la exclusión de impagos tras una reestructuración.",
+   "minutes": 50
+  },
+  {
+   "id": "CRR3-C2-04",
+   "area": "auditoria-crr3",
+   "level": "C2",
+   "order": 4,
+   "title": "Evaluar una LGD con incertidumbre no resuelta",
+   "scenario": "La muestra de recuperaciones en una jurisdicción es pequeña y la metodología usa un proxy.",
+   "minutes": 50
+  },
+  {
+   "id": "CRR3-C2-05",
+   "area": "auditoria-crr3",
+   "level": "C2",
+   "order": 5,
+   "title": "Redactar una posición técnica ante una cuestión CRR3 abierta",
+   "scenario": "Hay una cuestión interpretativa que afecta a la revisión y las fuentes aún no resuelven todos los casos.",
+   "minutes": 50
+  },
+  {
+   "id": "CRR3-C2-06",
+   "area": "auditoria-crr3",
+   "level": "C2",
+   "order": 6,
+   "title": "Cerrar una reunión difícil y sostener la conclusión",
+   "scenario": "La dirección discrepa de la severidad de un hallazgo sobre cambios del modelo.",
+   "minutes": 50
+  }
+ ]
+}

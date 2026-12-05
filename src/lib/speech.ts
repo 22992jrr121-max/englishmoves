@@ -3,14 +3,16 @@
 const PREFERRED = [/natural/i, /neural/i, /premium/i, /enhanced/i, /siri/i, /google us english/i, /google uk english female/i, /samantha/i, /ava/i, /allison/i, /aria/i, /jenny/i, /libby/i, /sonia/i, /daniel/i, /karen/i, /google/i];
 
 /** Best English voice the device offers: natural/neural voices first, then well-known system voices, US before UK. */
-export function pickEnglishVoice(voices: SpeechSynthesisVoice[]) {
+export function pickEnglishVoice(voices: SpeechSynthesisVoice[], accent: "US" | "GB" = "US") {
   const en = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
   if (!en.length) return null;
   const rank = (v: SpeechSynthesisVoice) => {
     const i = PREFERRED.findIndex((re) => re.test(v.name));
     const quality = i < 0 ? PREFERRED.length : i;
-    const accent = /en[-_]US/i.test(v.lang) ? 0 : /en[-_]GB/i.test(v.lang) ? 1 : 2;
-    return quality * 10 + accent;
+    const [first, second] = accent === "GB" ? [/en[-_]GB/i, /en[-_]US/i] : [/en[-_]US/i, /en[-_]GB/i];
+    const place = first!.test(v.lang) ? 0 : second!.test(v.lang) ? 1 : 2;
+    // Asked for British: the accent decides first, then the quality of the voice.
+    return accent === "GB" ? place * 100 + quality : quality * 10 + place;
   };
   return [...en].sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }
@@ -47,7 +49,7 @@ export function stopSpeaking() {
 }
 
 /** Reads English text aloud sentence by sentence (long single utterances get cut off on some browsers). */
-export async function speakEnglish(text: string, opts: { rate?: number; onEnd?: () => void } = {}) {
+export async function speakEnglish(text: string, opts: { rate?: number; onEnd?: () => void; accent?: "US" | "GB" } = {}) {
   if (!canSpeak()) {
     opts.onEnd?.();
     return false;
@@ -57,7 +59,7 @@ export async function speakEnglish(text: string, opts: { rate?: number; onEnd?: 
   release();
   currentEnd = opts.onEnd;
   ss.cancel();
-  const voice = pickEnglishVoice(await loadVoices());
+  const voice = pickEnglishVoice(await loadVoices(), opts.accent ?? "US");
   if (mine !== token) return false;
   const parts = text.replace(/\s+/g, " ").match(/[^.!?…]+[.!?…]*\s*/g)?.map((p) => p.trim()).filter(Boolean) ?? [text];
   let i = 0;
@@ -69,7 +71,7 @@ export async function speakEnglish(text: string, opts: { rate?: number; onEnd?: 
       return;
     }
     const u = new SpeechSynthesisUtterance(part);
-    u.lang = voice?.lang ?? "en-US";
+    u.lang = voice?.lang ?? (opts.accent === "GB" ? "en-GB" : "en-US");
     if (voice) u.voice = voice;
     u.rate = opts.rate ?? 0.95;
     u.onend = next;

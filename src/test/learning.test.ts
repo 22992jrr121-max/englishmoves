@@ -81,7 +81,7 @@ describe("independent study spaces", () => {
   });
 });
 
-import { levelFor, spaceLevelUp } from "@/lib/learning";
+import { levelFor } from "@/lib/learning";
 
 describe("one level per space", () => {
   const profile = { level: "B2", level_daily: "B1", level_work: "A2" };
@@ -92,15 +92,6 @@ describe("one level per space", () => {
   });
   it("starts a space without its own level at the General level", () => {
     expect(levelFor({ level: "B1", level_daily: null, level_work: null }, "work")).toBe("B1");
-  });
-  it("moves a space up after 6 finished lessons of its level averaging 70% or more", () => {
-    const lesson = (score: number, block = "work", level = "A2") => ({ block, level, status: "done", score });
-    const six = [80, 70, 75, 90, 60, 70].map((s) => lesson(s));
-    expect(spaceLevelUp(six, "work", "A2")).toMatchObject({ done: 6, next: "B1", ready: true });
-    expect(spaceLevelUp(six.slice(0, 5), "work", "A2").ready).toBe(false);
-    expect(spaceLevelUp([50, 60, 60, 70, 60, 60].map((s) => lesson(s)), "work", "A2").ready).toBe(false);
-    // lessons of another space or another level do not count
-    expect(spaceLevelUp([...six.slice(0, 5), lesson(90, "daily"), lesson(90, "work", "A1")], "work", "A2").ready).toBe(false);
   });
 });
 

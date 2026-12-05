@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { levelFor, type Block, type UnitContent } from "./learning";
 
 const str = { type: "string" } as const;
 const strArr = { type: "array", items: str } as const;
@@ -11,111 +10,6 @@ const obj = (properties: Record<string, unknown>) => ({
   properties,
   required: Object.keys(properties),
 });
-
-const UNIT_SCHEMA = obj({
-  title: str,
-  objective_es: str,
-  intro_es: str,
-  cards: { type: "array", items: obj({ term: str, meaning_es: str, example_en: str, example_es: str }) },
-  grammar: obj({ title: str, explanation_es: str, examples: strArr }),
-  dialogue: { type: "array", items: obj({ speaker: str, es: str, en: str }) },
-  reading: obj({ title: str, text: str }),
-  exercises: {
-    type: "array",
-    items: obj({
-      type: {
-        type: "string",
-        enum: ["multiple_choice", "fill_blank", "order_words", "translate", "open_question", "listening", "read_aloud"],
-      },
-      section: str,
-      instruction_es: str,
-      prompt: str,
-      options: strArr,
-      answer: str,
-      explanation_es: str,
-    }),
-  },
-});
-
-const EXERCISE_RULES = `Exercise field rules:
-- multiple_choice: prompt = question in English; options = 3-4 choices; answer = the exact correct option text.
-- fill_blank: prompt = English sentence with "___" for the gap; options = []; answer = the missing word(s) only.
-- order_words: prompt = the words of an English sentence shuffled, separated by " / "; options = []; answer = the full correct sentence.
-- translate: prompt = a sentence in Spanish; options = []; answer = a natural English translation.
-- open_question: prompt = an English question; options = []; answer = a model answer in English.
-- listening: prompt = an English sentence that will be played as audio (student types what they hear); options = []; answer = same sentence.
-- read_aloud: prompt = an English sentence or short passage to read aloud; options = []; answer = same text.
-- section: short label in Spanish (e.g. "Vocabulario", "Phrasal verbs", "Gramática", "Listening", "Reading", "Speaking", "Writing", "Diálogo", "Práctica").
-- instruction_es and explanation_es are always in Spanish. All English must match the CEFR level.`;
-
-function blockBrief(level: string, topic: string, job: string) {
-  return `Block: English for the student's job. Job description: "${job}". Topic: "${topic}". Level ${level}.
-- cards: 10 technical terms/expressions this person really uses at work, with examples set in their daily tasks.
-- grammar: one structure useful at work (e.g. polite requests, reporting), short Spanish explanation, 3 examples.
-- dialogue: [] (empty). reading: a short work document (email, report, procedure) using the vocabulary.
-- exercises: 12 total: 3 practice exercises (multiple_choice/fill_blank), 4 translate (Spanish work sentences → English), 4 open_question (English questions about their own job that must be answered using the vocabulary), 1 read_aloud.`;
-}
-
-export const generateUnit = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z.object({ block: z.enum(["work"]), topic: z.string().min(1).max(200) }).parse(d),
-  )
-  .handler(async ({ data, context }) => {
-    const { generateJson } = await import("./ai.server");
-    const { supabase, userId } = context;
-    const { data: profile } = await supabase.from("profiles").select("level, level_daily, level_work, job_description").eq("id", userId).single();
-    const level = levelFor(profile, data.block as Block);
-    const job = profile?.job_description ?? "general office worker";
-    try {
-      const content = await generateJson<UnitContent>({
-        instructions: `You are an expert ESL teacher and Cambridge materials writer creating lessons for Spanish speakers. Return only the requested JSON.\n${EXERCISE_RULES}`,
-        input: blockBrief(level, data.topic, job),
-        schemaName: "unit",
-        schema: UNIT_SCHEMA,
-      });
-      const { data: unit, error } = await supabase
-        .from("units")
-        .insert({ user_id: userId, block: data.block, level, topic: data.topic, title: content.title, content })
-        .select("id")
-        .single();
-      if (error) throw new Error(error.message);
-      const items = content.cards.map((c) => ({
-        user_id: userId,
-        unit_id: unit.id,
-        block: data.block,
-        term: c.term,
-        meaning: c.meaning_es,
-        example: c.example_en,
-      }));
-      if (items.length) await supabase.from("learned_items").insert(items);
-      return { id: unit.id as string, error: null as string | null };
-    } catch (e) {
-      return { id: null, error: e instanceof Error ? e.message : "No se pudo crear la unidad." };
-    }
-  });
-
-export const generateWorkTopics = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { generateJson } = await import("./ai.server");
-    const { supabase, userId } = context;
-    const { data: profile } = await supabase.from("profiles").select("level, level_work, job_description").eq("id", userId).single();
-    if (!profile?.job_description) return { topics: [], error: "Describe tu trabajo en tu perfil primero." };
-    try {
-      const out = await generateJson<{ topics: { title: string; description: string; emoji: string }[] }>({
-        instructions:
-          "You design workplace English syllabi for Spanish speakers. Titles and descriptions in Spanish, short. One emoji each.",
-        input: `Job: "${profile.job_description}". Level ${profile.level_work ?? profile.level ?? "A2"}. Propose 8 practical topics ordered from most to least frequent in this person's daily work.`,
-        schemaName: "topics",
-        schema: obj({ topics: { type: "array", items: obj({ title: str, description: str, emoji: str }) } }),
-      });
-      await supabase.from("profiles").update({ work_topics: out.topics }).eq("id", userId);
-      return { topics: out.topics, error: null as string | null };
-    } catch (e) {
-      return { topics: [], error: e instanceof Error ? e.message : "No se pudo generar el temario." };
-    }
-  });
 
 /** Gentle correction for one chat message; stored on the chat row. */
 export const correctChatMessage = createServerFn({ method: "POST" })

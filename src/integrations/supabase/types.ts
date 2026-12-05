@@ -294,6 +294,7 @@ export type Database = {
           level_work: string | null
           onboarded: boolean
           updated_at: string
+          work_area: string | null
           work_topics: NonNullable<Json>
         }
         ComputedFields: never
@@ -310,6 +311,7 @@ export type Database = {
           level_work?: string | null
           onboarded?: boolean
           updated_at?: string
+          work_area?: string | null
           work_topics?: NonNullable<Json>
         }
         Update: {
@@ -325,6 +327,7 @@ export type Database = {
           level_work?: string | null
           onboarded?: boolean
           updated_at?: string
+          work_area?: string | null
           work_topics?: NonNullable<Json>
         }
         Relationships: []

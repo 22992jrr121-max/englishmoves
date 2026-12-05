@@ -17,12 +17,10 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 function Onboarding() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [step, setStep] = useState(0); // 0 intro, 1..10 questions, 11 result, 12 job
+  const [step, setStep] = useState(0); // 0 intro, 1..10 questions, 11 result
   const [answers, setAnswers] = useState<number[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
   const [level, setLevel] = useState<Level>("A2");
-  const [job, setJob] = useState("");
-  const [goal, setGoal] = useState("");
   const [saving, setSaving] = useState(false);
   const correct = answers.filter((a, i) => a === DIAGNOSTIC[i]?.answer).length;
 
@@ -44,7 +42,7 @@ function Onboarding() {
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase
       .from("profiles")
-      .update({ level, level_work: level, diagnostic_score: correct, job_description: job.trim(), goal: goal.trim() || null, onboarded: true, work_topics: [] })
+      .update({ level, level_work: level, diagnostic_score: correct, onboarded: true })
       .eq("id", u.user!.id);
     setSaving(false);
     if (error) {
@@ -99,22 +97,7 @@ function Onboarding() {
                 <button key={l} onClick={() => setLevel(l)} className={cn("h-11 w-14 rounded-full border-2 font-bold", l === level ? "border-primary bg-cobalt-soft text-primary" : "")}>{l}</button>
               ))}
             </div>
-            <button onClick={() => setStep(12)} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground">Continuar</button>
-          </div>
-        )}
-        {step === 12 && (
-          <div className="space-y-4">
-            <h2 className="text-2xl font-extrabold text-navy">Cuéntanos sobre tu trabajo 💼</h2>
-            <p className="text-sm text-muted-foreground">Con esto la IA crea tu temario profesional a medida. Describe tu puesto y tus tareas habituales (sin datos confidenciales).</p>
-            <label className="block text-sm font-semibold">Tu puesto y tareas
-              <textarea value={job} onChange={(e) => setJob(e.target.value)} rows={5} placeholder="Ej.: Soy enfermera en urgencias. Hago triaje, administro medicación y hablo con familias…" className="mt-1 w-full rounded-2xl border-2 bg-card p-4 outline-none focus:border-primary" />
-            </label>
-            <label className="block text-sm font-semibold">Tu objetivo (opcional)
-              <input value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Ej.: hacer reuniones con clientes en inglés" className="mt-1 h-12 w-full rounded-2xl border-2 bg-card px-4 outline-none focus:border-primary" />
-            </label>
-            <button onClick={finish} disabled={saving || job.trim().length < 10} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground disabled:opacity-40">
-              {saving && <Loader2 className="h-5 w-5 animate-spin" />} Ir a mi panel
-            </button>
+            <button onClick={finish} disabled={saving} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground disabled:opacity-40">{saving && <Loader2 className="h-5 w-5 animate-spin" />} Ir a mi panel</button>
           </div>
         )}
       </div>

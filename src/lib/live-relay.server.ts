@@ -1,4 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
+import { jobOf } from "./work-job";
 import { stepCountIs, streamText, tool, type ModelMessage } from "ai";
 import process from "node:process";
 import { z } from "zod";
@@ -557,8 +558,8 @@ export function bindLiveConnection(
     const auth = await verifyAccessToken(typeof token === "string" ? token : null);
     if (!auth) throw new Error("Inicia sesión de nuevo para practicar.");
     const scenario: ScenarioId = typeof scenarioRaw === "string" && scenarioRaw in SCENARIOS ? (scenarioRaw as ScenarioId) : "day";
-    const { data: profile } = await auth.supabase.from("profiles").select("display_name, level, level_daily, level_work, job_description").eq("id", auth.userId).maybeSingle();
-    const instructions = conversationInstructions(scenario, levelFor(profile, SCENARIOS[scenario].block), profile?.display_name ?? "the student", profile?.job_description ?? "unknown");
+    const { data: profile } = await auth.supabase.from("profiles").select("display_name, level, level_daily, level_work, job_description, work_area").eq("id", auth.userId).maybeSingle();
+    const instructions = conversationInstructions(scenario, levelFor(profile, SCENARIOS[scenario].block), profile?.display_name ?? "the student", jobOf(profile));
     config.openingInstructions = `Start now in English, in your role. Greet ${profile?.display_name ?? "the student"} briefly and ask one simple opening question for the scenario, then listen.`.slice(0, 400);
     if (closing || browser.readyState !== 1) return;
     clearTimeout(startTimer);

@@ -4,6 +4,8 @@ import { nextMastery, type Block } from "./learning";
 import type { CourseState, CourseUnit } from "./course";
 import { expressionsOf, type DailyUnit } from "./daily";
 import type { DailyState } from "./daily-rules";
+import type { WorkUnit } from "./work";
+import type { WorkState } from "./work-rules";
 
 async function uid() {
   const { data } = await supabase.auth.getUser();
@@ -208,5 +210,21 @@ export async function ensureDailyUnit(u: DailyUnit) {
   if (error) throw error;
   const cards = expressionsOf(u);
   if (cards.length) await supabase.from("learned_items").insert(cards.map((c) => ({ user_id, unit_id: data.id, block: "daily", term: c.term, meaning: c.meaning, example: c.example })));
+  return data;
+}
+
+/** Gets (or creates on first open) the progress row of a Trabajo unit, and its vocabulary as review cards. */
+export async function ensureWorkUnit(u: WorkUnit) {
+  const user_id = await uid();
+  const { data: rows } = await supabase.from("units").select("*").eq("block", "work").eq("topic", u.id).limit(1);
+  if (rows?.[0]) return rows[0];
+  const state: WorkState = { work: u.id, attempts: {} };
+  const { data, error } = await supabase
+    .from("units")
+    .insert({ user_id, block: "work", level: u.level, topic: u.id, title: u.title, content: state, status: "in_progress", progress: 0 })
+    .select("*")
+    .single();
+  if (error) throw error;
+  await supabase.from("learned_items").insert(u.vocabulary.map((v) => ({ user_id, unit_id: data.id, block: "work", term: v.en, meaning: v.es, example: null })));
   return data;
 }

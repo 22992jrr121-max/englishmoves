@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Page, Loading } from "@/components/Page";
 import { useProfile } from "@/lib/data";
 import { BLOCKS, COURSE_LEVELS, LEVELS, levelFor, type Block } from "@/lib/learning";
+import { WORK_AREAS } from "@/lib/work";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -20,7 +21,7 @@ function Profile() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [levels, setLevels] = useState<Record<Block, string>>({ daily: "A2", general: "A2", work: "A2" });
-  const [job, setJob] = useState("");
+  const [area, setArea] = useState("");
   const [goal, setGoal] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -28,7 +29,7 @@ function Profile() {
     if (!profile.data) return;
     setName(profile.data.display_name ?? "");
     setLevels({ daily: levelFor(profile.data, "daily"), general: levelFor(profile.data, "general"), work: levelFor(profile.data, "work") });
-    setJob(profile.data.job_description ?? "");
+    setArea(profile.data.work_area ?? "");
     setGoal(profile.data.goal ?? "");
   }, [profile.data]);
 
@@ -36,10 +37,9 @@ function Profile() {
 
   async function save() {
     setSaving(true);
-    const jobChanged = job.trim() !== (profile.data?.job_description ?? "");
     const { error } = await supabase
       .from("profiles")
-      .update({ display_name: name, level: levels.general, level_work: levels.work, job_description: job.trim(), goal: goal || null, ...(jobChanged ? { work_topics: [] } : {}), updated_at: new Date().toISOString() })
+      .update({ display_name: name, level: levels.general, level_work: levels.work, ...(area ? { work_area: area } : {}), goal: goal || null, updated_at: new Date().toISOString() })
       .eq("id", profile.data!.id);
     setSaving(false);
     if (error) {
@@ -47,7 +47,7 @@ function Profile() {
       return;
     }
     qc.invalidateQueries({ queryKey: ["profile"] });
-    toast.success(jobChanged ? "Guardado. Tu temario profesional se regenerará; tu historial se conserva." : "Perfil guardado");
+    toast.success("Perfil guardado");
   }
 
   async function signOut() {
@@ -84,9 +84,15 @@ function Profile() {
           ))}
           <button onClick={() => navigate({ to: "/onboarding" })} className="mt-2 text-sm font-bold text-primary">Repetir el test de nivel</button>
         </div>
-        <label className="block text-sm font-semibold">Tu puesto y tareas
-          <textarea value={job} onChange={(e) => setJob(e.target.value)} rows={4} className="mt-1 w-full rounded-2xl border-2 bg-background p-4 outline-none focus:border-primary" />
-        </label>
+        <div>
+          <p className="text-sm font-semibold">Tu área en {BLOCKS.work.name}</p>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {WORK_AREAS.map((a) => (
+              <button key={a.id} onClick={() => setArea(a.id)} aria-pressed={a.id === area} className={cn("min-h-11 rounded-full border-2 px-4 text-sm font-bold", a.id === area && "border-primary bg-cobalt-soft text-primary")}>{a.emoji} {a.title}</button>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">Pronto habrá más áreas profesionales.</p>
+        </div>
         <label className="block text-sm font-semibold">Objetivo
           <input value={goal} onChange={(e) => setGoal(e.target.value)} className="mt-1 h-12 w-full rounded-2xl border-2 bg-background px-4 outline-none focus:border-primary" />
         </label>

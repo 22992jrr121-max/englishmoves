@@ -210,20 +210,6 @@ export function levelFor(profile: ProfileLevels, block: Block): Level {
   return (LEVELS as readonly string[]).includes(v) ? (v as Level) : "A2";
 }
 
-/** Lessons to finish at the current level of Cotidiano or Trabajo before moving up there. */
-export const SPACE_UNITS_TO_LEVEL_UP = 6;
-/** Average score (%) those lessons need. */
-export const SPACE_MIN_AVERAGE = 70;
-
-/** Level-up status of Cotidiano or Trabajo: counts only finished lessons of that space at its current level. */
-export function spaceLevelUp(units: { block: string; level: string | null; status: string; score: number | null }[], block: Block, level: Level) {
-  const done = units.filter((u) => u.block === block && u.level === level && u.status === "done");
-  const average = done.length ? Math.round(done.reduce((s, u) => s + (u.score ?? 0), 0) / done.length) : 0;
-  const i = LEVELS.indexOf(level);
-  const next = i >= 0 && i < LEVELS.length - 1 ? LEVELS[i + 1]! : null;
-  return { done: done.length, average, next, ready: next !== null && done.length >= SPACE_UNITS_TO_LEVEL_UP && average >= SPACE_MIN_AVERAGE };
-}
-
 // ---------- Live speaking scenarios (each belongs to one study space) ----------
 export const SCENARIOS = {
   day: { block: "daily", title: "Cuéntame tu día", emoji: "🌤️", role: "a friendly English friend asking how the student's day went" },

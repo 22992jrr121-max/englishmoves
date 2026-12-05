@@ -1,5 +1,6 @@
 // Server-only: WhatsApp-style chat with "Emma". Streams via AI SDK Responses and persists UIMessages.
 import { createOpenAI } from "@ai-sdk/openai";
+import { jobOf } from "./work-job";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { bearer, verifyAccessToken } from "./server-auth.server";
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "./run-id.server";
@@ -48,10 +49,10 @@ export async function handleChat(request: Request) {
     .upsert({ user_id: userId, message_id: last.id, role: "user", block, message: last as unknown as NonNullable<Json> }, { onConflict: "user_id,message_id" });
   if (saveErr) return json(500, "No se pudo guardar tu mensaje.");
 
-  const { data: profile } = await supabase.from("profiles").select("display_name, level, level_daily, level_work, job_description").eq("id", userId).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("display_name, level, level_daily, level_work, job_description, work_area").eq("id", userId).maybeSingle();
   const level = levelFor(profile, block);
   const instructions = `You are Emma, a warm, curious English-speaking friend chatting with ${profile?.display_name ?? "the student"} on a WhatsApp-like app.
-The student is a Spanish speaker learning English at CEFR level ${level}. Their job: "${profile?.job_description ?? "unknown"}".
+The student is a Spanish speaker learning English at CEFR level ${level}. Their job: "${jobOf(profile)}".
 - Write like a real chat: short messages (1-3 sentences), casual, friendly, an occasional emoji.
 - Use English suited to level ${level}; simpler for A1-A2, richer for C1-C2.
 - ${FOCUS[block]}

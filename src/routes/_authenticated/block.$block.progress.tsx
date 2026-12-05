@@ -1,15 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-import { ArrowRight, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowRight } from "lucide-react";
 import { Page, Loading } from "@/components/Page";
-import { supabase } from "@/integrations/supabase/client";
 import { useAttempts, useItems, useProfile, useUnits, streakFrom } from "@/lib/data";
-import { BLOCKS, CONSOLIDATED, COURSE_LEVELS, REQUIRED_UNITS, SPACE_MIN_AVERAGE, SPACE_UNITS_TO_LEVEL_UP, courseLevel, examUnlocked, levelFor, nextLevel, ofBlock, spaceLevelUp, LEVELS, type Block, type Level } from "@/lib/learning";
+import { BLOCKS, CONSOLIDATED, COURSE_LEVELS, REQUIRED_UNITS, courseLevel, examUnlocked, levelFor, nextLevel, ofBlock, LEVELS, type Block, type Level } from "@/lib/learning";
 import { isDailyUnitId } from "@/lib/daily-rules";
 import { COURSE_INDEX } from "@/lib/course";
+import { areaById, unitsOf } from "@/lib/work";
+import { workLevelStatus } from "@/lib/work-rules";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/block/$block/progress")({
@@ -55,7 +53,7 @@ function Progress() {
         ))}
       </div>
 
-      {block === "general" ? <LevelPath level={level} units={units.data ?? []} /> : block === "daily" ? <DailyLevel level={profile.data?.level_daily ?? null} units={us} /> : <SpaceLevel block={block} level={level} units={us} profileId={profile.data?.id} />}
+      {block === "general" ? <LevelPath level={level} units={units.data ?? []} /> : block === "daily" ? <DailyLevel level={profile.data?.level_daily ?? null} units={us} /> : <WorkLevel level={level} areaId={profile.data?.work_area} units={us} />}
 
       <section className="mt-4 rounded-3xl bg-card p-5 shadow-soft">
         <h2 className="mb-3 font-extrabold text-navy">Actividad (14 días)</h2>
@@ -104,55 +102,37 @@ function DailyLevel({ level, units }: { level: string | null; units: U[] }) {
 
 type U = { id: string; block: string; level: string | null; topic: string; title: string; status: string; score: number | null; progress: number };
 
-/** Level of Trabajo: goes up on its own, without touching the other spaces. */
-function SpaceLevel({ block, level, units, profileId }: { block: "work"; level: Level; units: U[]; profileId: string | undefined }) {
-  const qc = useQueryClient();
-  const [saving, setSaving] = useState(false);
-  const up = spaceLevelUp(units, block, level);
-
-  async function levelUp() {
-    if (!up.ready || !up.next || !profileId) return;
-    setSaving(true);
-    const { error } = await supabase.from("profiles").update({ level_work: up.next }).eq("id", profileId);
-    setSaving(false);
-    if (error) {
-      toast.error("No se pudo subir de nivel");
-      return;
-    }
-    await qc.invalidateQueries({ queryKey: ["profile"] });
-    toast.success(`¡Ahora estás en ${up.next} en ${BLOCKS[block].short}!`);
-  }
-
+/** Level of Trabajo: the student's own choice; the next level opens when the six units of the current one are completed. */
+function WorkLevel({ level, areaId, units }: { level: Level; areaId: string | null | undefined; units: U[] }) {
+  const area = areaById(areaId);
+  const list = area ? unitsOf(area.id, level) : [];
+  const status = workLevelStatus(list.map((u) => u.id), units.filter((u) => u.status === "done").map((u) => u.topic), level);
   return (
     <section className="mt-4 rounded-3xl bg-card p-5 shadow-soft">
-      <h2 className="font-extrabold text-navy">Tu nivel aquí: {level}{up.next ? ` → ${up.next}` : ""}</h2>
-      {up.next ? (
+      <h2 className="font-extrabold text-navy">Tu nivel aquí: {level}{status.next ? ` → ${status.next}` : ""}</h2>
+      {area ? (
         <>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-mint" style={{ width: `${Math.min(100, (up.done / SPACE_UNITS_TO_LEVEL_UP) * 100)}%` }} /></div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {up.done} de {SPACE_UNITS_TO_LEVEL_UP} lecciones de nivel {level} terminadas{up.done ? ` · media ${up.average}%` : ""}. Subes con {SPACE_UNITS_TO_LEVEL_UP} lecciones y una media de {SPACE_MIN_AVERAGE}% o más.
-          </p>
-          {up.ready && (
-            <button onClick={levelUp} disabled={saving} className="mt-3 inline-flex h-12 items-center gap-2 rounded-full bg-sun px-6 font-extrabold text-sun-foreground">
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />} Subir a {up.next}
-            </button>
-          )}
+          <p className="mt-1 text-sm text-muted-foreground">{area.emoji} {area.title}</p>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-mint" style={{ width: `${status.total ? (status.done / status.total) * 100 : 0}%` }} /></div>
+          <p className="mt-2 text-sm text-muted-foreground">{status.done} de {status.total} unidades de nivel {level} completadas. {status.next ? `Al completarlas se abre ${status.next}.` : "Estás en el último nivel."}</p>
+          <ul className="mt-4 space-y-2">
+            {list.map((t) => {
+              const u = units.find((x) => x.topic === t.id);
+              return (
+                <li key={t.id}>
+                  <Link to="/work/$id" params={{ id: t.id }} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-background px-4 py-2.5">
+                    <span className="truncate text-sm font-bold text-navy">{t.order}. {t.title}</span>
+                    <span className={cn("shrink-0 text-xs font-bold", u?.status === "done" ? "text-success" : "text-primary")}>{u?.status === "done" ? "Completada" : u ? `En curso ${u.progress}%` : "Pendiente"}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </>
       ) : (
-        <p className="mt-1 text-sm text-muted-foreground">Nivel máximo alcanzado 🎉</p>
+        <p className="mt-1 text-sm text-muted-foreground">Elige tu área profesional para abrir el temario.</p>
       )}
-      {units.length > 0 && (
-        <ul className="mt-4 space-y-2">
-          {units.slice(0, 12).map((u) => (
-            <li key={u.id}>
-              <Link to="/unit/$id" params={{ id: u.id }} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-background px-4 py-2.5">
-                <span className="truncate text-sm font-bold text-navy">{u.title}</span>
-                <span className={cn("shrink-0 text-xs font-bold", u.status === "done" ? "text-success" : "text-primary")}>{u.level} · {u.status === "done" ? `${u.score}%` : `En curso ${u.progress}%`}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Link to="/block/$block" params={{ block: "work" }} className="mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground">Ir a mi temario <ArrowRight className="h-4 w-4" /></Link>
     </section>
   );
 }

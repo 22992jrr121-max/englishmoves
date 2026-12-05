@@ -10,9 +10,11 @@ export function ListenButton({
   label,
   size = "md",
   className,
+  accent,
 }: {
   text: string;
   label?: string;
+  accent?: "US" | "GB";
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
@@ -33,7 +35,7 @@ export function ListenButton({
       return;
     }
     setPlaying(true);
-    void speakEnglish(text, { onEnd: () => alive.current && setPlaying(false) }).then((ok) => {
+    void speakEnglish(text, { onEnd: () => alive.current && setPlaying(false), ...(accent ? { accent } : {}) }).then((ok) => {
       if (!ok && alive.current) setPlaying(false);
     });
   }
