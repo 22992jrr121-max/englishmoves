@@ -30,6 +30,7 @@ export type Database = {
           unit_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           answer?: string | null
           block?: string | null
@@ -82,16 +83,17 @@ export type Database = {
           correction: Json | null
           created_at: string
           id: string
-          message: Json
+          message: NonNullable<Json>
           message_id: string
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           correction?: Json | null
           created_at?: string
           id?: string
-          message: Json
+          message: NonNullable<Json>
           message_id: string
           role: string
           user_id: string
@@ -100,7 +102,7 @@ export type Database = {
           correction?: Json | null
           created_at?: string
           id?: string
-          message?: Json
+          message?: NonNullable<Json>
           message_id?: string
           role?: string
           user_id?: string
@@ -122,6 +124,7 @@ export type Database = {
           unit_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           block: string
@@ -169,6 +172,7 @@ export type Database = {
           score: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -198,6 +202,7 @@ export type Database = {
           unit_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -231,8 +236,9 @@ export type Database = {
           level: string | null
           onboarded: boolean
           updated_at: string
-          work_topics: Json
+          work_topics: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           diagnostic_score?: number | null
@@ -243,7 +249,7 @@ export type Database = {
           level?: string | null
           onboarded?: boolean
           updated_at?: string
-          work_topics?: Json
+          work_topics?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -255,14 +261,14 @@ export type Database = {
           level?: string | null
           onboarded?: boolean
           updated_at?: string
-          work_topics?: Json
+          work_topics?: NonNullable<Json>
         }
         Relationships: []
       }
       units: {
         Row: {
           block: string
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           id: string
           level: string
@@ -274,9 +280,10 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           block: string
-          content: Json
+          content: NonNullable<Json>
           created_at?: string
           id?: string
           level: string
@@ -290,7 +297,7 @@ export type Database = {
         }
         Update: {
           block?: string
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
           level?: string
