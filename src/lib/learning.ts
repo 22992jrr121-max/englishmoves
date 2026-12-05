@@ -44,17 +44,6 @@ export function levelFromScore(correct: number): Level {
   return "C2";
 }
 
-export const DAILY_TOPICS = [
-  { title: "En el restaurante", emoji: "🍝", description: "Pedir, preguntar por platos y pagar" },
-  { title: "De compras", emoji: "🛍️", description: "Tallas, precios, devoluciones" },
-  { title: "Transporte y viajes", emoji: "🚆", description: "Billetes, horarios, aeropuerto" },
-  { title: "En el médico", emoji: "🩺", description: "Síntomas, citas, farmacia" },
-  { title: "Vivienda y alquiler", emoji: "🏠", description: "Buscar piso, averías, vecinos" },
-  { title: "Llamadas y citas", emoji: "📞", description: "Reservar, cambiar o cancelar" },
-  { title: "Hacer amigos", emoji: "👋", description: "Presentarse, planes, small talk" },
-  { title: "Gestiones y banco", emoji: "🏦", description: "Cuentas, trámites, oficinas" },
-];
-
 export const GENERAL_UNITS: Record<Level, string[]> = {
   A1: ["Hello! Personal information", "Family and friends", "Daily routines", "Food and drink", "My home", "Free time"],
   A2: ["Past experiences", "Travel and holidays", "Shopping and money", "Health and body", "Jobs and work", "Plans for the future"],
@@ -94,16 +83,32 @@ export type UnitContent = {
   exercises: Exercise[];
 };
 
+const CONTRACTIONS: [RegExp, string][] = [
+  [/\b(can)'t\b/g, "can not"],
+  [/\bcannot\b/g, "can not"],
+  [/\bwon't\b/g, "will not"],
+  [/\bshan't\b/g, "shall not"],
+  [/\b(let)'s\b/g, "let us"],
+  [/\bi'm\b/g, "i am"],
+  [/\b(\w+)n't\b/g, "$1 not"],
+  [/\b(\w+)'re\b/g, "$1 are"],
+  [/\b(\w+)'ve\b/g, "$1 have"],
+  [/\b(\w+)'ll\b/g, "$1 will"],
+  [/\b(it|he|she|that|there|here|what|who|where|how)'s\b/g, "$1 is"],
+  [/\b(i|you|we|they|he|she|it)'d\b/g, "$1 would"],
+];
+
+/** Lower case, no punctuation or extra spaces, contractions written out: "I'm not sure." equals "i am not sure". */
 export function normalize(s: string) {
-  return s
-    .toLowerCase()
-    .replace(/[’']/g, "'")
+  let t = s.toLowerCase().replace(/[’‘`´]/g, "'");
+  for (const [re, to] of CONTRACTIONS) t = t.replace(re, to);
+  return t
     .replace(/[^a-z0-9' ]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-/** Exercises that can be checked exactly without AI. */
+/** Exercises with one exact answer; translations and open answers are compared with the model and then self-assessed. */
 export function isLocallyChecked(t: ExerciseType) {
   return t === "multiple_choice" || t === "fill_blank" || t === "order_words" || t === "listening" || t === "listening_choice";
 }

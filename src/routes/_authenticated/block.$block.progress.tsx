@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Page, Loading } from "@/components/Page";
 import { supabase } from "@/integrations/supabase/client";
 import { useAttempts, useItems, useProfile, useUnits, streakFrom } from "@/lib/data";
-import { BLOCKS, CONSOLIDATED, COURSE_LEVELS, REQUIRED_UNITS, SPACE_MIN_AVERAGE, SPACE_UNITS_TO_LEVEL_UP, courseLevel, examUnlocked, levelFor, nextLevel, ofBlock, spaceLevelUp, type Block, type Level } from "@/lib/learning";
+import { BLOCKS, CONSOLIDATED, COURSE_LEVELS, REQUIRED_UNITS, SPACE_MIN_AVERAGE, SPACE_UNITS_TO_LEVEL_UP, courseLevel, examUnlocked, levelFor, nextLevel, ofBlock, spaceLevelUp, LEVELS, type Block, type Level } from "@/lib/learning";
+import { isDailyUnitId } from "@/lib/daily-rules";
 import { COURSE_INDEX } from "@/lib/course";
 import { cn } from "@/lib/utils";
 
@@ -54,7 +55,7 @@ function Progress() {
         ))}
       </div>
 
-      {block === "general" ? <LevelPath level={level} units={units.data ?? []} /> : <SpaceLevel block={block} level={level} units={us} profileId={profile.data?.id} />}
+      {block === "general" ? <LevelPath level={level} units={units.data ?? []} /> : block === "daily" ? <DailyLevel level={profile.data?.level_daily ?? null} units={us} /> : <SpaceLevel block={block} level={level} units={us} profileId={profile.data?.id} />}
 
       <section className="mt-4 rounded-3xl bg-card p-5 shadow-soft">
         <h2 className="mb-3 font-extrabold text-navy">Actividad (14 días)</h2>
@@ -80,10 +81,31 @@ function Progress() {
   );
 }
 
+/** Cotidiano moves up only with its level exam; the six units of the level are free practice. */
+function DailyLevel({ level, units }: { level: string | null; units: U[] }) {
+  const done = units.filter((u) => u.level === level && u.status === "done" && isDailyUnitId(u.topic)).length;
+  const i = (LEVELS as readonly string[]).indexOf(level ?? "");
+  const next = i >= 0 ? LEVELS[i + 1] : undefined;
+  return (
+    <section className="mt-4 rounded-3xl bg-card p-5 shadow-soft">
+      <h2 className="font-extrabold text-navy">{level ? `Tu nivel aquí: ${level}${next ? ` → ${next}` : ""}` : "Aún sin nivel en Cotidiano"}</h2>
+      {level ? (
+        <>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-mint" style={{ width: `${Math.min(100, (done / 6) * 100)}%` }} /></div>
+          <p className="mt-2 text-sm text-muted-foreground">{done} de 6 unidades de nivel {level} completadas. {next ? `Subes a ${next} aprobando el examen de nivel.` : "Estás en el último nivel."}</p>
+          <Link to="/daily-exam" className="mt-3 inline-flex h-12 items-center gap-2 rounded-full bg-sun px-6 font-extrabold text-sun-foreground">Ir al examen de nivel <ArrowRight className="h-4 w-4" /></Link>
+        </>
+      ) : (
+        <Link to="/daily-placement" className="mt-3 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground">Hacer la prueba de nivel</Link>
+      )}
+    </section>
+  );
+}
+
 type U = { id: string; block: string; level: string | null; topic: string; title: string; status: string; score: number | null; progress: number };
 
-/** Level of Cotidiano or Trabajo: goes up on its own, without touching the other spaces. */
-function SpaceLevel({ block, level, units, profileId }: { block: Exclude<Block, "general">; level: Level; units: U[]; profileId: string | undefined }) {
+/** Level of Trabajo: goes up on its own, without touching the other spaces. */
+function SpaceLevel({ block, level, units, profileId }: { block: "work"; level: Level; units: U[]; profileId: string | undefined }) {
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
   const up = spaceLevelUp(units, block, level);
@@ -91,7 +113,7 @@ function SpaceLevel({ block, level, units, profileId }: { block: Exclude<Block, 
   async function levelUp() {
     if (!up.ready || !up.next || !profileId) return;
     setSaving(true);
-    const { error } = await supabase.from("profiles").update(block === "daily" ? { level_daily: up.next } : { level_work: up.next }).eq("id", profileId);
+    const { error } = await supabase.from("profiles").update({ level_work: up.next }).eq("id", profileId);
     setSaving(false);
     if (error) {
       toast.error("No se pudo subir de nivel");

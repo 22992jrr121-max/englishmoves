@@ -40,6 +40,8 @@ function UnitPage() {
   const u = unit.data;
   const course = (u.content as { course?: string } | null)?.course;
   if (course) return <Navigate to="/course/$code" params={{ code: course }} />;
+  const daily = (u.content as { daily?: string } | null)?.daily;
+  if (daily) return <Navigate to="/daily/$id" params={{ id: daily }} />;
   const c = u.content as unknown as UnitContent;
   const block = u.block as Block;
   const unitItems = (items.data ?? []).filter((i) => i.unit_id === u.id);

@@ -29,6 +29,13 @@
       "when": 1796503342554,
       "tag": "0003_level_per_space",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796506047418,
+      "tag": "0004_daily_static_course",
+      "breakpoints": true
     }
   ]
 }

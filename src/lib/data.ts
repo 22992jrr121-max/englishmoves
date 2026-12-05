@@ -2,6 +2,8 @@ import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { nextMastery, type Block } from "./learning";
 import type { CourseState, CourseUnit } from "./course";
+import { expressionsOf, type DailyUnit } from "./daily";
+import type { DailyState } from "./daily-rules";
 
 async function uid() {
   const { data } = await supabase.auth.getUser();
@@ -180,4 +182,31 @@ export async function noteToCard(note: { id: string; text: string; unit_id: stri
     .single();
   if (error) throw error;
   await supabase.from("notes").update({ item_id: data.id }).eq("id", note.id);
+}
+
+export const dailyAttemptsQuery = queryOptions({
+  queryKey: ["daily-attempts"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("daily_attempts").select("id, kind, level, status, passed, result_level, scores, created_at, submitted_at").order("created_at", { ascending: false });
+    if (error) throw error;
+    return data;
+  },
+});
+export const useDailyAttempts = () => useQuery(dailyAttemptsQuery);
+
+/** Gets (or creates on first open) the progress row of a Cotidiano unit, and its review cards. */
+export async function ensureDailyUnit(u: DailyUnit) {
+  const user_id = await uid();
+  const { data: rows } = await supabase.from("units").select("*").eq("block", "daily").eq("topic", u.id).limit(1);
+  if (rows?.[0]) return rows[0];
+  const state: DailyState = { daily: u.id, variants: {} };
+  const { data, error } = await supabase
+    .from("units")
+    .insert({ user_id, block: "daily", level: u.level, topic: u.id, title: u.title, content: state, status: "in_progress", progress: 0 })
+    .select("*")
+    .single();
+  if (error) throw error;
+  const cards = expressionsOf(u);
+  if (cards.length) await supabase.from("learned_items").insert(cards.map((c) => ({ user_id, unit_id: data.id, block: "daily", term: c.term, meaning: c.meaning, example: c.example })));
+  return data;
 }

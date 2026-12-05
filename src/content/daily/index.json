@@ -1,0 +1,434 @@
+[
+{
+"id": "a1-1",
+"level": "A1",
+"order": 1,
+"title": "Presentarte y dar tus datos",
+"objective": "Saludar, decir tu nombre y añadir un dato personal útil.",
+"scenes": {
+"work": "Presentarte el primer día",
+"travel": "Presentarte en una excursión",
+"daily": "Conocer a alguien en el barrio"
+}
+},
+{
+"id": "a1-2",
+"level": "A1",
+"order": 2,
+"title": "Preguntar por un horario",
+"objective": "Preguntar a qué hora ocurre algo y confirmar la hora.",
+"scenes": {
+"work": "Preguntar a qué hora empieza tu turno",
+"travel": "Preguntar por la salida de un autobús",
+"daily": "Comprobar el horario de una tienda"
+}
+},
+{
+"id": "a1-3",
+"level": "A1",
+"order": 3,
+"title": "Entender y seguir instrucciones sencillas",
+"objective": "Identificar dos pasos y decir en qué orden van.",
+"scenes": {
+"work": "Seguir una indicación de trabajo",
+"travel": "Recoger las llaves de un alojamiento",
+"daily": "Usar una caja de autopago"
+}
+},
+{
+"id": "a1-4",
+"level": "A1",
+"order": 4,
+"title": "Pedir ayuda",
+"objective": "Llamar la atención con cortesía y pedir ayuda con algo concreto.",
+"scenes": {
+"work": "Pedir ayuda con una impresora",
+"travel": "Pedir ayuda para encontrar el andén",
+"daily": "Pedir ayuda para encontrar un producto"
+}
+},
+{
+"id": "a1-5",
+"level": "A1",
+"order": 5,
+"title": "Recibir a alguien y orientarle",
+"objective": "Saludar y dar una indicación breve sobre adónde ir.",
+"scenes": {
+"work": "Recibir a una visita",
+"travel": "Encontrar a alguien en una estación",
+"daily": "Recibir a un amigo en casa"
+}
+},
+{
+"id": "a1-6",
+"level": "A1",
+"order": 6,
+"title": "Confirmar un nombre y una hora",
+"objective": "Comprobar dos datos de una reserva o una recogida.",
+"scenes": {
+"work": "Confirmar los datos de una cita",
+"travel": "Comprobar los datos de una excursión",
+"daily": "Recoger un pedido en una tienda"
+}
+},
+{
+"id": "a2-1",
+"level": "A2",
+"order": 1,
+"title": "Pedir un cambio de horario",
+"objective": "Explicar por qué necesitas otro horario y acordar uno disponible.",
+"scenes": {
+"work": "Cambiar un turno",
+"travel": "Cambiar la hora de una visita guiada",
+"daily": "Mover una cita en la peluquería"
+}
+},
+{
+"id": "a2-2",
+"level": "A2",
+"order": 2,
+"title": "Avisar de un retraso",
+"objective": "Explicar qué se retrasa, dar una nueva hora y proponer el siguiente paso.",
+"scenes": {
+"work": "Avisar de que una tarea va tarde",
+"travel": "Avisar al alojamiento de que el tren llega tarde",
+"daily": "Avisar a un amigo y cambiar el punto de encuentro"
+}
+},
+{
+"id": "a2-3",
+"level": "A2",
+"order": 3,
+"title": "Dejar un mensaje con instrucciones",
+"objective": "Transmitir instrucciones breves en orden y aclarar qué hacer si surge un problema.",
+"scenes": {
+"work": "Dejar una nota para el siguiente turno",
+"travel": "Explicar cómo recoger las llaves",
+"daily": "Indicar dónde dejar un paquete"
+}
+},
+{
+"id": "a2-4",
+"level": "A2",
+"order": 4,
+"title": "Confirmar quién hace qué",
+"objective": "Identificar una tarea pendiente, asignarla y confirmar el reparto.",
+"scenes": {
+"work": "Repartir tareas entre compañeros",
+"travel": "Repartir las reservas de un viaje",
+"daily": "Organizar qué lleva cada persona a una comida"
+}
+},
+{
+"id": "a2-5",
+"level": "A2",
+"order": 5,
+"title": "Cambiar una reserva",
+"objective": "Pedir un cambio, decidir si aceptas la alternativa y confirmar el acuerdo.",
+"scenes": {
+"travel": "Cambiar las fechas de un hotel",
+"work": "Reprogramar una cita con un cliente",
+"daily": "Cambiar una reserva en un restaurante"
+}
+},
+{
+"id": "a2-6",
+"level": "A2",
+"order": 6,
+"title": "Solicitar un cambio o una devolución",
+"objective": "Explicar qué hay que cambiar y confirmar la opción disponible.",
+"scenes": {
+"work": "Cambiar material de oficina",
+"travel": "Cambiar un billete de tren",
+"daily": "Cambiar una prenda por otra talla"
+}
+},
+{
+"id": "b1-1",
+"level": "B1",
+"order": 1,
+"title": "Reorganizar un plan tras un retraso",
+"objective": "Identificar qué puede mantenerse, cambiar el orden de dos acciones y explicar por qué.",
+"scenes": {
+"work": "Reorganizar entregas tras un retraso",
+"travel": "Reorganizar un trayecto tras una cancelación",
+"daily": "Reorganizar una comida tras un retraso"
+}
+},
+{
+"id": "b1-2",
+"level": "B1",
+"order": 2,
+"title": "Explicar una incidencia y proponer el siguiente paso",
+"objective": "Distinguir qué ocurrió, qué efecto tiene y qué acción se puede tomar.",
+"scenes": {
+"work": "Explicar una incidencia con una sala",
+"travel": "Avisar de una incidencia en el alojamiento",
+"daily": "Avisar de un problema con una lavadora compartida"
+}
+},
+{
+"id": "b1-3",
+"level": "B1",
+"order": 3,
+"title": "Dar una actualización clara",
+"objective": "Resumir qué está hecho, qué sigue pendiente y qué se hará a continuación.",
+"scenes": {
+"work": "Dar una actualización en una reunión",
+"travel": "Poner al día a un grupo durante un viaje",
+"daily": "Poner al día al grupo sobre una actividad"
+}
+},
+{
+"id": "b1-4",
+"level": "B1",
+"order": 4,
+"title": "Aclarar un malentendido",
+"objective": "Reconocer la confusión, separar las dos versiones y confirmar lo acordado.",
+"scenes": {
+"work": "Aclarar un malentendido por chat de equipo",
+"travel": "Aclarar un punto de encuentro equivocado",
+"daily": "Aclarar un malentendido en una recogida"
+}
+},
+{
+"id": "b1-5",
+"level": "B1",
+"order": 5,
+"title": "Resolver un error en un pedido o reserva",
+"objective": "Comparar lo acordado con lo recibido y acordar una solución viable.",
+"scenes": {
+"work": "Resolver un error en un pedido",
+"travel": "Corregir un error en el equipaje de una reserva",
+"daily": "Resolver un error en la compra de una mochila"
+}
+},
+{
+"id": "b1-6",
+"level": "B1",
+"order": 6,
+"title": "Presentar dos opciones y recomendar una",
+"objective": "Comparar dos alternativas con criterios concretos y recomendar la que encaja mejor.",
+"scenes": {
+"work": "Recomendar una opción de entrega a un cliente",
+"travel": "Elegir entre tren y autobús para una excursión",
+"daily": "Comparar dos productos para una compra"
+}
+},
+{
+"id": "b2-1",
+"level": "B2",
+"order": 1,
+"title": "Negociar un plazo realista",
+"objective": "Explicar qué limita el plazo, ofrecer una concesión y dejar por escrito el compromiso.",
+"scenes": {
+"work": "Negociar la fecha de entrega de un proyecto",
+"travel": "Negociar la entrega de equipaje retrasado",
+"daily": "Acordar un plazo para una reparación doméstica"
+}
+},
+{
+"id": "b2-2",
+"level": "B2",
+"order": 2,
+"title": "Repartir tareas cuando cambian las prioridades",
+"objective": "Reordenar tareas con criterios explícitos, repartirlas y comunicar qué se pospone.",
+"scenes": {
+"work": "Redistribuir trabajo cuando llega una petición urgente",
+"travel": "Redistribuir tareas de viaje ante una conexión cancelada",
+"daily": "Reorganizar compras y preparativos antes de una comida"
+}
+},
+{
+"id": "b2-3",
+"level": "B2",
+"order": 3,
+"title": "Dar feedback claro y accionable",
+"objective": "Reconocer lo que funciona, describir un problema concreto y pedir una mejora verificable.",
+"scenes": {
+"work": "Dar feedback a un compañero sobre un borrador",
+"travel": "Dar feedback a un anfitrión sobre las indicaciones",
+"daily": "Comentar una experiencia de recogida en tienda"
+}
+},
+{
+"id": "b2-4",
+"level": "B2",
+"order": 4,
+"title": "Defender una propuesta ante objeciones",
+"objective": "Hacer una recomendación, reconocer una objeción válida y adaptar la propuesta.",
+"scenes": {
+"work": "Defender una propuesta para probar un proceso",
+"travel": "Defender un itinerario con un grupo",
+"daily": "Defender una compra compartida"
+}
+},
+{
+"id": "b2-5",
+"level": "B2",
+"order": 5,
+"title": "Gestionar una reclamación delicada",
+"objective": "Reconocer el impacto, aclarar los hechos y ofrecer una solución dentro de lo que puedes confirmar.",
+"scenes": {
+"work": "Gestionar una reclamación por una visita que no se realizó",
+"travel": "Reclamar por un cambio de habitación",
+"daily": "Gestionar un cobro duplicado en una compra"
+}
+},
+{
+"id": "b2-6",
+"level": "B2",
+"order": 6,
+"title": "Negociar una solución tras un incumplimiento",
+"objective": "Aclarar lo acordado, comparar remedios y negociar una solución proporcionada.",
+"scenes": {
+"work": "Negociar una solución con un proveedor",
+"travel": "Negociar una alternativa cuando falla un traslado reservado",
+"daily": "Negociar una solución por una entrega que no se hizo"
+}
+},
+{
+"id": "c1-1",
+"level": "C1",
+"order": 1,
+"title": "Coordinar cobertura con restricciones contrapuestas",
+"objective": "Distinguir límites firmes de preferencias, proponer un reparto y acordar cómo revisar el plan.",
+"scenes": {
+"work": "Cubrir varias ausencias a la vez",
+"travel": "Coordinar un viaje con necesidades de acceso distintas",
+"daily": "Cubrir dos compromisos de una asociación vecinal"
+}
+},
+{
+"id": "c1-2",
+"level": "C1",
+"order": 2,
+"title": "Comunicar un cambio impopular",
+"objective": "Explicar el motivo y el impacto, reconocer el desacuerdo y ofrecer un canal de revisión.",
+"scenes": {
+"work": "Anunciar una reducción temporal de horario flexible",
+"travel": "Anunciar una sustitución de itinerario",
+"daily": "Anunciar un cambio de horario en un comercio local"
+}
+},
+{
+"id": "c1-3",
+"level": "C1",
+"order": 3,
+"title": "Dar feedback cuando la otra persona se pone a la defensiva",
+"objective": "Separar intención e impacto, usar hechos observables y acordar una mejora.",
+"scenes": {
+"work": "Dar feedback tras una reunión tensa",
+"travel": "Dar feedback a un guía que defiende sus indicaciones",
+"daily": "Hablar de un problema de convivencia sin convertirlo en un reproche"
+}
+},
+{
+"id": "c1-4",
+"level": "C1",
+"order": 4,
+"title": "Facilitar una conversación con desacuerdo",
+"objective": "Reformular posturas, descubrir intereses comunes y cerrar con una decisión provisional.",
+"scenes": {
+"work": "Facilitar una reunión con posturas enfrentadas",
+"travel": "Facilitar una decisión de itinerario en un grupo",
+"daily": "Facilitar un acuerdo sobre un espacio compartido"
+}
+},
+{
+"id": "c1-5",
+"level": "C1",
+"order": 5,
+"title": "Negociar una excepción con un alcance claro",
+"objective": "Distinguir política, margen discrecional y precedente, y formular una excepción acotada.",
+"scenes": {
+"work": "Negociar una excepción comercial",
+"travel": "Negociar una excepción por llegada después del cierre",
+"daily": "Solicitar una excepción de cambio en tienda"
+}
+},
+{
+"id": "c1-6",
+"level": "C1",
+"order": 6,
+"title": "Explicar un fallo con precisión y conservar la confianza",
+"objective": "Distinguir hechos de hipótesis, reconocer el impacto y definir un seguimiento fiable.",
+"scenes": {
+"work": "Explicar un fallo a un cliente",
+"travel": "Explicar un fallo de información a un grupo de viajeros",
+"daily": "Explicar un error en las instrucciones de recogida"
+}
+},
+{
+"id": "c2-1",
+"level": "C2",
+"order": 1,
+"title": "Conciliar prioridades entre grupos",
+"objective": "Sintetizar intereses incompatibles en apariencia y formular una propuesta con condiciones y criterio de revisión.",
+"scenes": {
+"work": "Conciliar prioridades entre departamentos",
+"travel": "Conciliar intereses en un viaje de grupo",
+"daily": "Conciliar prioridades sobre una compra compartida"
+}
+},
+{
+"id": "c2-2",
+"level": "C2",
+"order": 2,
+"title": "Redactar un acuerdo a partir de versiones contradictorias",
+"objective": "Separar lo respaldado, lo discutido y lo acordado, y usar atribuciones precisas.",
+"scenes": {
+"work": "Redactar un acuerdo tras dos relatos de una entrega",
+"travel": "Aclarar por escrito un acuerdo con una agencia de viajes",
+"daily": "Documentar un acuerdo de convivencia tras dos relatos"
+}
+},
+{
+"id": "c2-3",
+"level": "C2",
+"order": 3,
+"title": "Reconducir una conversación con reproches indirectos",
+"objective": "Reconocer la implicación, reformularla sin amplificar el conflicto y restablecer un objetivo concreto.",
+"scenes": {
+"work": "Reconducir una reunión tensa",
+"travel": "Reconducir un desacuerdo durante un viaje",
+"daily": "Reconducir un chat vecinal con ironías"
+}
+},
+{
+"id": "c2-4",
+"level": "C2",
+"order": 4,
+"title": "Adaptar un mensaje delicado a dos públicos",
+"objective": "Conservar los hechos y ajustar la selección, el registro y el tipo de acción a cada destinatario.",
+"scenes": {
+"work": "Adaptar un mensaje para dirección y para el equipo",
+"travel": "Adaptar un mensaje de viaje para el operador y el grupo",
+"daily": "Adaptar un mensaje para una tienda y un grupo vecinal"
+}
+},
+{
+"id": "c2-5",
+"level": "C2",
+"order": 5,
+"title": "Mediar entre dos partes con intereses contrapuestos",
+"objective": "Atribuir las preocupaciones con precisión, detectar un interés común y proponer términos comprobables.",
+"scenes": {
+"work": "Mediar entre cliente y proveedor",
+"travel": "Mediar entre un grupo viajero y un operador local",
+"daily": "Mediar entre un comercio y un grupo de clientes"
+}
+},
+{
+"id": "c2-6",
+"level": "C2",
+"order": 6,
+"title": "Resolver una escalada con responsabilidad disputada",
+"objective": "Distinguir reparación, investigación y responsabilidad, y comunicar compromisos verificables a pesar de la incertidumbre.",
+"scenes": {
+"work": "Gestionar una queja elevada a dirección",
+"travel": "Escalar un problema de conexión sin perder el remedio",
+"daily": "Escalar una reclamación por una reparación sin atribución clara"
+}
+}
+]

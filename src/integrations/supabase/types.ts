@@ -112,6 +112,55 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_attempts: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          form_id: string | null
+          id: string
+          kind: string
+          level: string
+          passed: boolean | null
+          result_level: string | null
+          scores: Json | null
+          status: string
+          submitted_at: string | null
+          user_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          form_id?: string | null
+          id?: string
+          kind: string
+          level: string
+          passed?: boolean | null
+          result_level?: string | null
+          scores?: Json | null
+          status?: string
+          submitted_at?: string | null
+          user_id: string
+          version?: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          form_id?: string | null
+          id?: string
+          kind?: string
+          level?: string
+          passed?: boolean | null
+          result_level?: string | null
+          scores?: Json | null
+          status?: string
+          submitted_at?: string | null
+          user_id?: string
+          version?: string
+        }
+        Relationships: []
+      }
       learned_items: {
         Row: {
           attempts: number
@@ -234,6 +283,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          daily_context: string
           diagnostic_score: number | null
           display_name: string | null
           goal: string | null
@@ -249,6 +299,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          daily_context?: string
           diagnostic_score?: number | null
           display_name?: string | null
           goal?: string | null
@@ -263,6 +314,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          daily_context?: string
           diagnostic_score?: number | null
           display_name?: string | null
           goal?: string | null

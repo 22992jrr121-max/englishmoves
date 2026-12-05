@@ -11,6 +11,7 @@ export function useSpace(): Block | null {
   const m = path.match(/^\/block\/([a-z]+)/);
   if (m && isBlock(m[1])) return m[1];
   if (path.startsWith("/course/") || path.startsWith("/exam")) return "general";
+  if (path.startsWith("/daily/") || path.startsWith("/daily-")) return "daily";
   const u = path.match(/^\/unit\/([0-9a-f-]{36})/);
   if (u) {
     const b = units.data?.find((x) => x.id === u[1])?.block;

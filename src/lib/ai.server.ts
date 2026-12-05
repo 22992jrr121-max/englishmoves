@@ -1,8 +1,6 @@
-// Server-only helpers for Lovable AI Gateway (Responses, speech, transcription).
+// Server-only helper for Lovable AI Gateway text calls (Responses). Audio and microphone use the device, not AI.
 const BASE = "https://ai.gateway.lovable.dev";
 export const TEXT_MODEL = "openai/gpt-6-astra";
-export const TTS_MODEL = "google/gemini-3.1-flash-tts-preview";
-export const STT_MODEL = "openai/gpt-transcribe";
 
 export class AiError extends Error {
   status: number;
@@ -92,62 +90,4 @@ export async function generateJson<T>(opts: {
   } catch {
     throw new AiError(500, "La respuesta de la IA no tenía el formato esperado. Inténtalo de nuevo.");
   }
-}
-
-export async function synthesizeSpeech(text: string, signal?: AbortSignal) {
-  return fetch(`${BASE}/v1/audio/speech`, {
-    method: "POST",
-    signal: signal ?? null,
-    headers: { Authorization: `Bearer ${apiKey()}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: TTS_MODEL,
-      contents: [{ role: "user", parts: [{ text: `Say clearly in a natural American English accent: ${text}` }] }],
-      generationConfig: {
-        responseModalities: ["AUDIO"],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } },
-      },
-      stream_format: "audio",
-    }),
-  });
-}
-
-export async function transcribeAudio(file: File, hint?: string) {
-  const form = new FormData();
-  form.append("model", STT_MODEL);
-  form.append("file", file, file.name);
-  form.append("response_format", "json");
-  form.append("stream", "true");
-  form.append("languages", "en");
-  if (hint) form.append("prompt", hint.slice(0, 500));
-  const res = await fetch(`${BASE}/v1/audio/transcriptions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey()}` },
-    body: form,
-  });
-  if (!res.ok || !res.body) throw new AiError(res.status, friendly(res.status, await res.text()));
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buf = "";
-  let text = "";
-  let final = "";
-  for (;;) {
-    const r = await reader.read();
-    if (r.done) break;
-    buf += decoder.decode(r.value, { stream: true });
-    let idx;
-    while ((idx = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, idx).trim();
-      buf = buf.slice(idx + 1);
-      if (!line.startsWith("data:")) continue;
-      try {
-        const ev = JSON.parse(line.slice(5).trim());
-        if (ev.type === "transcript.text.delta" && ev.delta) text += ev.delta;
-        if (ev.type === "transcript.text.done" && ev.text) final = ev.text;
-        if (ev.type === "error") throw new AiError(500, ev.error?.message || "Error al transcribir");
-      } catch (e) {
-        if (e instanceof AiError) throw e;
-      }
-    }
-  }
-  return (final || text).trim();
 }

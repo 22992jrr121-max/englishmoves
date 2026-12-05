@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, LogOut } from "lucide-react";
@@ -39,7 +39,7 @@ function Profile() {
     const jobChanged = job.trim() !== (profile.data?.job_description ?? "");
     const { error } = await supabase
       .from("profiles")
-      .update({ display_name: name, level: levels.general, level_daily: levels.daily, level_work: levels.work, job_description: job.trim(), goal: goal || null, ...(jobChanged ? { work_topics: [] } : {}), updated_at: new Date().toISOString() })
+      .update({ display_name: name, level: levels.general, level_work: levels.work, job_description: job.trim(), goal: goal || null, ...(jobChanged ? { work_topics: [] } : {}), updated_at: new Date().toISOString() })
       .eq("id", profile.data!.id);
     setSaving(false);
     if (error) {
@@ -68,11 +68,18 @@ function Profile() {
           {(Object.keys(BLOCKS) as Block[]).map((b) => (
             <div key={b} className="mt-3">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{BLOCKS[b].name}</p>
-              <div className="mt-1.5 flex flex-wrap gap-2">
-                {(b === "general" ? COURSE_LEVELS : LEVELS).map((l) => (
-                  <button key={l} onClick={() => setLevels((v) => ({ ...v, [b]: l }))} aria-pressed={l === levels[b]} className={cn("h-11 w-14 rounded-full border-2 font-bold", l === levels[b] && "border-primary bg-cobalt-soft text-primary")}>{l}</button>
-                ))}
-              </div>
+              {b === "daily" ? (
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  {profile.data?.level_daily ? <>Nivel <span className="font-extrabold text-navy">{profile.data.level_daily}</span>. Lo fijan la prueba de nivel y el examen de Cotidiano. </> : "Todavía sin nivel. "}
+                  <Link to="/daily-placement" className="font-bold text-primary">{profile.data?.level_daily ? "Repetir la prueba" : "Hacer la prueba de nivel"}</Link>
+                </p>
+              ) : (
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {(b === "general" ? COURSE_LEVELS : LEVELS).map((l) => (
+                    <button key={l} onClick={() => setLevels((v) => ({ ...v, [b]: l }))} aria-pressed={l === levels[b]} className={cn("h-11 w-14 rounded-full border-2 font-bold", l === levels[b] && "border-primary bg-cobalt-soft text-primary")}>{l}</button>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
           <button onClick={() => navigate({ to: "/onboarding" })} className="mt-2 text-sm font-bold text-primary">Repetir el test de nivel</button>

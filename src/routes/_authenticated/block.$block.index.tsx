@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { Page, Loading, Empty } from "@/components/Page";
 import { generateUnit, generateWorkTopics } from "@/lib/ai.functions";
 import { useProfile, useUnits } from "@/lib/data";
-import { BLOCKS, COURSE_LEVELS, DAILY_TOPICS, courseLevel, isCourseCode, levelFor, unitUnlocked, type Block, type CourseLevel } from "@/lib/learning";
+import { BLOCKS, COURSE_LEVELS, courseLevel, isCourseCode, levelFor, unitUnlocked, type Block, type CourseLevel } from "@/lib/learning";
 import { COURSE_INDEX } from "@/lib/course";
+import { DailyCatalog } from "@/components/daily";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/block/$block/")({
@@ -31,6 +32,7 @@ function BlockPage() {
   const [custom, setCustom] = useState("");
   const userLevel = levelFor(profile.data, block);
 
+  if (block === "daily") return <DailyCatalog />;
   if (profile.isLoading || units.isLoading) return <Loading />;
   if (block === "general") return <CourseList studentLevel={profile.data?.level ?? "A1"} units={units.data ?? []} />;
 
@@ -45,7 +47,7 @@ function BlockPage() {
       return;
     }
     setCreating(topic);
-    const r = await gen({ data: { block, topic } });
+    const r = await gen({ data: { block: "work", topic } });
     setCreating(null);
     if (!r.id) {
       toast.error(r.error ?? "No se pudo crear la lección");
@@ -68,11 +70,10 @@ function BlockPage() {
   }
 
   let topics: Topic[] = [];
-  if (block === "daily") topics = DAILY_TOPICS;
   if (block === "work") topics = (profile.data?.work_topics as Topic[]) ?? [];
 
   return (
-    <Page title={BLOCKS[block].name} subtitle={block === "work" ? `Temario a medida para: ${profile.data?.job_description ?? ""}` : BLOCKS[block].tagline} action={<span className="rounded-full bg-navy px-3 py-1.5 text-sm font-extrabold text-navy-foreground">Nivel {userLevel}</span>}>
+    <Page title={BLOCKS[block].name} subtitle={`Temario a medida para: ${profile.data?.job_description ?? ""}`} action={<span className="rounded-full bg-navy px-3 py-1.5 text-sm font-extrabold text-navy-foreground">Nivel {userLevel}</span>}>
       {creating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 p-6 backdrop-blur-sm">
           <div className="max-w-sm space-y-3 rounded-3xl bg-card p-6 text-center shadow-float">
@@ -111,11 +112,11 @@ function BlockPage() {
         </div>
       )}
 
-      {(block === "work" || block === "daily") && (
+      {block === "work" && (
         <div className="mt-6 rounded-3xl border-2 border-dashed p-4">
-          <p className="mb-2 text-sm font-bold">{block === "work" ? "¿Otro tema de tu trabajo?" : "¿Otra situación?"}</p>
+          <p className="mb-2 text-sm font-bold">¿Otro tema de tu trabajo?</p>
           <div className="flex gap-2">
-            <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={block === "work" ? "Ej.: negociar con proveedores" : "Ej.: en el gimnasio"} className="h-12 min-w-0 flex-1 rounded-full border-2 bg-card px-4 outline-none focus:border-primary" />
+            <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Ej.: negociar con proveedores" className="h-12 min-w-0 flex-1 rounded-full border-2 bg-card px-4 outline-none focus:border-primary" />
             <button onClick={() => custom.trim() && create(custom.trim())} aria-label="Crear" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus /></button>
           </div>
           {block === "work" && topics.length > 0 && (

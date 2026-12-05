@@ -103,3 +103,19 @@ describe("one level per space", () => {
     expect(spaceLevelUp([...six.slice(0, 5), lesson(90, "daily"), lesson(90, "work", "A1")], "work", "A2").ready).toBe(false);
   });
 });
+
+import { checkLocal } from "@/lib/learning";
+
+describe("local answer check (no AI)", () => {
+  it("ignores case, punctuation and extra spaces", () => {
+    expect(checkLocal("  could WE move it to friday ", "Could we move it to Friday?")).toBe(true);
+  });
+  it("treats contractions and their full forms as the same answer", () => {
+    expect(checkLocal("I am not sure we will arrive", "I'm not sure we'll arrive.")).toBe(true);
+    expect(checkLocal("I can’t come and I won't call", "I cannot come and I will not call")).toBe(true);
+    expect(checkLocal("It's ready", "It is ready")).toBe(true);
+  });
+  it("still rejects a different answer", () => {
+    expect(checkLocal("Could we moved it to Friday", "Could we move it to Friday?")).toBe(false);
+  });
+});

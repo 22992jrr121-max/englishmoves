@@ -17,3 +17,7 @@
 - [x] Swap to the new open-book English Moves mark (CDN asset, favicon, apple-touch-icon, PWA icons + maskable)
 - [x] Three independent study spaces: picker home, per-space lessons, review, Emma chat, calls, notebook, progress
 - [x] Independent level per space (General by exam; Cotidiano and Trabajo with their own level-up)
+- [x] Free device audio + browser speech recognition; local correction of exercises (no AI)
+- [x] Cotidiano = static "Vida cotidiana" package: 36 units, 3 situations each, recorded audio, context preference
+- [x] Cotidiano placement test (reading + listening) and level exam with AI-marked writing and conversation
+- [ ] Trabajo as a static catalogue by professional area (waits on Jessica's content package)

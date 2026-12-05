@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { Check, ChevronLeft, ChevronRight, Loader2, RotateCcw, X } from "lucide-react";
-import { correctAnswer } from "@/lib/ai.functions";
-import { checkLocal, isLocallyChecked, normalize, type Card, type Exercise } from "@/lib/learning";
+import { Check, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
+import { checkLocal, isLocallyChecked, normalize, pronunciationScore, type Card, type Exercise } from "@/lib/learning";
 import { ListenButton, ReadAloud } from "./audio";
 import { cn } from "@/lib/utils";
 
@@ -94,37 +92,32 @@ export function ExerciseCard({
   context?: string;
   onDone: (answer: string, fb: Feedback) => void;
 }) {
-  const correct = useServerFn(correctAnswer);
   const [answer, setAnswer] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [fb, setFb] = useState<Feedback | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
+  const [self, setSelf] = useState<string | null>(null);
 
   const words = useMemo(() => (ex.type === "order_words" ? ex.prompt.split("/").map((w) => w.trim()).filter(Boolean) : []), [ex]);
 
-  async function submit(value = answer) {
+  function submit(value = answer) {
     if (!value.trim()) return;
-    setErr("");
-    if (isLocallyChecked(ex.type)) {
+    if (isLocallyChecked(ex.type) || checkLocal(value, ex.answer)) {
       const ok = checkLocal(value, ex.answer);
       const f = { correct: ok, score: ok ? 100 : 0, feedback_es: ex.explanation_es };
       setFb(f);
       onDone(value, f);
       return;
     }
-    setBusy(true);
-    try {
-      const r = await correct({ data: { type: ex.type, prompt: ex.prompt, expected: ex.answer, answer: value, context } });
-      if ("error" in r && r.error) throw new Error(r.error);
-      const f = { correct: r.correct, score: r.score, corrected: r.corrected, feedback_es: r.feedback_es };
-      setFb(f);
-      onDone(value, f);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "No se pudo corregir.");
-    } finally {
-      setBusy(false);
-    }
+    // Translations and open answers admit several wordings: show the model and let the student decide.
+    setSelf(value);
+  }
+
+  function selfAssess(ok: boolean) {
+    if (self === null) return;
+    const f = { correct: ok, score: ok ? 100 : Math.min(60, pronunciationScore(self, ex.answer)), corrected: ex.answer, feedback_es: ex.explanation_es };
+    setSelf(null);
+    setFb(f);
+    onDone(self, f);
   }
 
   return (
@@ -215,10 +208,23 @@ export function ExerciseCard({
                 placeholder="Escribe en inglés…"
               />
             )}
-            {err && <p className="text-sm font-semibold text-destructive">{err}</p>}
-            <button onClick={() => submit()} disabled={busy || !answer.trim()} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground disabled:opacity-40 active:scale-[0.98]">
-              {busy ? <><Loader2 className="h-5 w-5 animate-spin" /> Corrigiendo…</> : err ? "Reintentar" : "Comprobar"}
-            </button>
+            {self === null ? (
+              <button onClick={() => submit()} disabled={!answer.trim()} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground disabled:opacity-40 active:scale-[0.98]">
+                Comprobar
+              </button>
+            ) : (
+              <div className="space-y-3 rounded-2xl bg-cobalt-soft p-4">
+                <div className="flex items-center gap-2">
+                  <p className="min-w-0 flex-1 text-sm"><span className="text-muted-foreground">{ex.type === "translate" ? "Respuesta modelo: " : "Ejemplo de respuesta: "}</span><span className="font-semibold" lang="en">{ex.answer}</span></p>
+                  <ListenButton text={ex.answer} size="sm" />
+                </div>
+                <p className="text-sm font-semibold">Compárala con la tuya. ¿Dice lo mismo, aunque sea con otras palabras?</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={() => selfAssess(true)} className="h-12 rounded-full bg-mint font-bold text-mint-foreground active:scale-95">Sí, la tenía bien</button>
+                  <button onClick={() => selfAssess(false)} className="h-12 rounded-full bg-sun font-bold text-sun-foreground active:scale-95">No, a repasar</button>
+                </div>
+              </div>
+            )}
           </div>
         )
       )}

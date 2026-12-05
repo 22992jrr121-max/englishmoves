@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
+import { Route as AuthenticatedDailyExamRouteImport } from './routes/_authenticated/daily-exam'
+import { Route as AuthenticatedDailyPlacementRouteImport } from './routes/_authenticated/daily-placement'
 import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
@@ -25,6 +27,7 @@ import { Route as AuthenticatedSpeakingRouteImport } from './routes/_authenticat
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedBlockBlockRouteImport } from './routes/_authenticated/block.$block'
 import { Route as AuthenticatedCourseCodeRouteImport } from './routes/_authenticated/course.$code'
+import { Route as AuthenticatedDailyIdRouteImport } from './routes/_authenticated/daily.$id'
 import { Route as AuthenticatedUnitIdRouteImport } from './routes/_authenticated/unit.$id'
 import { Route as AuthenticatedBlockBlockIndexRouteImport } from './routes/_authenticated/block.$block.index'
 import { Route as AuthenticatedBlockBlockChatRouteImport } from './routes/_authenticated/block.$block.chat'
@@ -53,6 +56,17 @@ const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
   path: '/chat',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDailyExamRoute = AuthenticatedDailyExamRouteImport.update({
+  id: '/daily-exam',
+  path: '/daily-exam',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDailyPlacementRoute =
+  AuthenticatedDailyPlacementRouteImport.update({
+    id: '/daily-placement',
+    path: '/daily-placement',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedExamRoute = AuthenticatedExamRouteImport.update({
   id: '/exam',
   path: '/exam',
@@ -113,6 +127,11 @@ const AuthenticatedCourseCodeRoute = AuthenticatedCourseCodeRouteImport.update({
   path: '/course/$code',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDailyIdRoute = AuthenticatedDailyIdRouteImport.update({
+  id: '/daily/$id',
+  path: '/daily/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedUnitIdRoute = AuthenticatedUnitIdRouteImport.update({
   id: '/unit/$id',
   path: '/unit/$id',
@@ -165,6 +184,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/daily-exam': typeof AuthenticatedDailyExamRoute
+  '/daily-placement': typeof AuthenticatedDailyPlacementRoute
   '/exam': typeof AuthenticatedExamRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/home': typeof AuthenticatedHomeRoute
@@ -177,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/block/$block': typeof AuthenticatedBlockBlockRouteWithChildren
   '/course/$code': typeof AuthenticatedCourseCodeRoute
+  '/daily/$id': typeof AuthenticatedDailyIdRoute
   '/unit/$id': typeof AuthenticatedUnitIdRoute
   '/block/$block/chat': typeof AuthenticatedBlockBlockChatRoute
   '/block/$block/history': typeof AuthenticatedBlockBlockHistoryRoute
@@ -190,6 +212,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/daily-exam': typeof AuthenticatedDailyExamRoute
+  '/daily-placement': typeof AuthenticatedDailyPlacementRoute
   '/exam': typeof AuthenticatedExamRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/home': typeof AuthenticatedHomeRoute
@@ -201,6 +225,7 @@ export interface FileRoutesByTo {
   '/speaking': typeof AuthenticatedSpeakingRoute
   '/api/chat': typeof ApiChatRoute
   '/course/$code': typeof AuthenticatedCourseCodeRoute
+  '/daily/$id': typeof AuthenticatedDailyIdRoute
   '/unit/$id': typeof AuthenticatedUnitIdRoute
   '/block/$block/chat': typeof AuthenticatedBlockBlockChatRoute
   '/block/$block/history': typeof AuthenticatedBlockBlockHistoryRoute
@@ -216,6 +241,8 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
+  '/_authenticated/daily-exam': typeof AuthenticatedDailyExamRoute
+  '/_authenticated/daily-placement': typeof AuthenticatedDailyPlacementRoute
   '/_authenticated/exam': typeof AuthenticatedExamRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
@@ -228,6 +255,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/_authenticated/block/$block': typeof AuthenticatedBlockBlockRouteWithChildren
   '/_authenticated/course/$code': typeof AuthenticatedCourseCodeRoute
+  '/_authenticated/daily/$id': typeof AuthenticatedDailyIdRoute
   '/_authenticated/unit/$id': typeof AuthenticatedUnitIdRoute
   '/_authenticated/block/$block/chat': typeof AuthenticatedBlockBlockChatRoute
   '/_authenticated/block/$block/history': typeof AuthenticatedBlockBlockHistoryRoute
@@ -243,6 +271,8 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/chat'
+    | '/daily-exam'
+    | '/daily-placement'
     | '/exam'
     | '/history'
     | '/home'
@@ -255,6 +285,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/block/$block'
     | '/course/$code'
+    | '/daily/$id'
     | '/unit/$id'
     | '/block/$block/chat'
     | '/block/$block/history'
@@ -268,6 +299,8 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/chat'
+    | '/daily-exam'
+    | '/daily-placement'
     | '/exam'
     | '/history'
     | '/home'
@@ -279,6 +312,7 @@ export interface FileRouteTypes {
     | '/speaking'
     | '/api/chat'
     | '/course/$code'
+    | '/daily/$id'
     | '/unit/$id'
     | '/block/$block/chat'
     | '/block/$block/history'
@@ -293,6 +327,8 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/chat'
+    | '/_authenticated/daily-exam'
+    | '/_authenticated/daily-placement'
     | '/_authenticated/exam'
     | '/_authenticated/history'
     | '/_authenticated/home'
@@ -305,6 +341,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/_authenticated/block/$block'
     | '/_authenticated/course/$code'
+    | '/_authenticated/daily/$id'
     | '/_authenticated/unit/$id'
     | '/_authenticated/block/$block/chat'
     | '/_authenticated/block/$block/history'
@@ -350,6 +387,20 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof AuthenticatedChatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/daily-exam': {
+      id: '/_authenticated/daily-exam'
+      path: '/daily-exam'
+      fullPath: '/daily-exam'
+      preLoaderRoute: typeof AuthenticatedDailyExamRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/daily-placement': {
+      id: '/_authenticated/daily-placement'
+      path: '/daily-placement'
+      fullPath: '/daily-placement'
+      preLoaderRoute: typeof AuthenticatedDailyPlacementRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/exam': {
@@ -434,6 +485,13 @@ declare module '@tanstack/react-router' {
       path: '/course/$code'
       fullPath: '/course/$code'
       preLoaderRoute: typeof AuthenticatedCourseCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/daily/$id': {
+      id: '/_authenticated/daily/$id'
+      path: '/daily/$id'
+      fullPath: '/daily/$id'
+      preLoaderRoute: typeof AuthenticatedDailyIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/unit/$id': {
@@ -523,6 +581,8 @@ const AuthenticatedBlockBlockRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
+  AuthenticatedDailyExamRoute: typeof AuthenticatedDailyExamRoute
+  AuthenticatedDailyPlacementRoute: typeof AuthenticatedDailyPlacementRoute
   AuthenticatedExamRoute: typeof AuthenticatedExamRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
@@ -534,11 +594,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSpeakingRoute: typeof AuthenticatedSpeakingRoute
   AuthenticatedBlockBlockRoute: typeof AuthenticatedBlockBlockRouteWithChildren
   AuthenticatedCourseCodeRoute: typeof AuthenticatedCourseCodeRoute
+  AuthenticatedDailyIdRoute: typeof AuthenticatedDailyIdRoute
   AuthenticatedUnitIdRoute: typeof AuthenticatedUnitIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChatRoute: AuthenticatedChatRoute,
+  AuthenticatedDailyExamRoute: AuthenticatedDailyExamRoute,
+  AuthenticatedDailyPlacementRoute: AuthenticatedDailyPlacementRoute,
   AuthenticatedExamRoute: AuthenticatedExamRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
@@ -550,6 +613,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSpeakingRoute: AuthenticatedSpeakingRoute,
   AuthenticatedBlockBlockRoute: AuthenticatedBlockBlockRouteWithChildren,
   AuthenticatedCourseCodeRoute: AuthenticatedCourseCodeRoute,
+  AuthenticatedDailyIdRoute: AuthenticatedDailyIdRoute,
   AuthenticatedUnitIdRoute: AuthenticatedUnitIdRoute,
 }
 

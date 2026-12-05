@@ -1,24 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Mic, MicOff, RotateCcw, Square, Volume2, AlertTriangle } from "lucide-react";
-import { speak, transcribe } from "@/lib/ai.functions";
+import { Mic, MicOff, RotateCcw, Square, Volume2, AlertTriangle, ThumbsUp, Repeat } from "lucide-react";
 import { pronunciationScore } from "@/lib/learning";
+import { listenEnglish, recognitionSupported, speakEnglish, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
-const cache = new Map<string, string>();
-let current: HTMLAudioElement | null = null;
-
-function fallbackSpeak(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US";
-  u.rate = 0.95;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(u);
-  return true;
-}
-
-/** Big, thumb-friendly "listen" button. Uses AI voice, falls back to device voice. */
+/** Big, thumb-friendly "listen" button. Uses the best English voice of the device (free, no AI). */
 export function ListenButton({
   text,
   label,
@@ -30,37 +16,26 @@ export function ListenButton({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
-  const speakFn = useServerFn(speak);
-  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
+  const [playing, setPlaying] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
-  async function play(e?: React.MouseEvent) {
+  function play(e?: React.MouseEvent) {
     e?.stopPropagation();
-    if (state !== "idle") {
-      current?.pause();
-      setState("idle");
+    if (playing) {
+      stopSpeaking();
+      setPlaying(false);
       return;
     }
-    try {
-      setState("loading");
-      let url = cache.get(text);
-      if (!url) {
-        const r = await speakFn({ data: { text } });
-        if (!r.audio) throw new Error(r.error ?? "audio");
-        const bytes = Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0));
-        url = URL.createObjectURL(new Blob([bytes], { type: r.mime }));
-        cache.set(text, url);
-      }
-      current?.pause();
-      const a = new Audio(url);
-      current = a;
-      a.onended = () => setState("idle");
-      a.onerror = () => setState("idle");
-      setState("playing");
-      await a.play();
-    } catch {
-      setState("idle");
-      fallbackSpeak(text);
-    }
+    setPlaying(true);
+    void speakEnglish(text, { onEnd: () => alive.current && setPlaying(false) }).then((ok) => {
+      if (!ok && alive.current) setPlaying(false);
+    });
   }
 
   const dims = size === "sm" ? "h-9 w-9" : size === "lg" ? "h-14 w-14" : "h-11 w-11";
@@ -72,28 +47,19 @@ export function ListenButton({
       className={cn(
         "inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground shadow-soft transition active:scale-95",
         label ? "h-11 px-4 text-sm font-semibold" : dims,
-        state === "playing" && "bg-mint",
+        playing && "bg-mint",
         className,
       )}
     >
-      {state === "loading" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Volume2 className={cn("h-5 w-5", state === "playing" && "animate-pulse")} />}
+      <Volume2 className={cn("h-5 w-5", playing && "animate-pulse")} />
       {label && <span>{label}</span>}
     </button>
   );
 }
 
-type MicState = "idle" | "requesting" | "recording" | "processing" | "done" | "denied" | "unsupported" | "error";
+type MicState = "idle" | "recording" | "done" | "denied" | "unsupported" | "error";
 
-function blobToBase64(b: Blob) {
-  return new Promise<string>((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(String(r.result).split(",")[1] ?? "");
-    r.onerror = rej;
-    r.readAsDataURL(b);
-  });
-}
-
-/** Read-aloud recorder with clear states for mobile: permission, recording, processing, errors, retry. */
+/** Read-aloud check with the browser's own speech recognition (free). Without it, the student rates the reading. */
 export function ReadAloud({
   expected,
   onResult,
@@ -103,88 +69,63 @@ export function ReadAloud({
   onResult?: (r: { text: string; score: number }) => void;
   className?: string;
 }) {
-  const transcribeFn = useServerFn(transcribe);
   const [state, setState] = useState<MicState>("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<{ text: string; score: number } | null>(null);
-  const [seconds, setSeconds] = useState(0);
-  const rec = useRef<MediaRecorder | null>(null);
-  const stream = useRef<MediaStream | null>(null);
-  const timer = useRef<number | null>(null);
+  const rec = useRef<{ stop: () => void; abort: () => void } | null>(null);
+  const got = useRef(false);
 
-  useEffect(() => () => cleanup(), []);
+  useEffect(() => {
+    if (!recognitionSupported()) setState("unsupported");
+    return () => rec.current?.abort();
+  }, []);
 
-  function cleanup() {
-    if (timer.current) window.clearInterval(timer.current);
-    stream.current?.getTracks().forEach((t) => t.stop());
-    stream.current = null;
+  function finish(res: { text: string; score: number }) {
+    setResult(res);
+    setState("done");
+    onResult?.(res);
   }
 
-  async function start() {
+  function start() {
     setError("");
     setResult(null);
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      setState("unsupported");
-      return;
-    }
-    setState("requesting");
+    got.current = false;
+    stopSpeaking();
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.current = s;
-      const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
-      const mimeType = types.find((t) => MediaRecorder.isTypeSupported?.(t));
-      const r = new MediaRecorder(s, mimeType ? { mimeType } : undefined);
-      const chunks: Blob[] = [];
-      r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      r.onstop = async () => {
-        cleanup();
-        const blob = new Blob(chunks, { type: r.mimeType || "audio/webm" });
-        if (blob.size < 1500) {
-          setError("La grabación ha sido demasiado corta. Mantén pulsado un poco más.");
-          setState("error");
-          return;
-        }
-        setState("processing");
-        try {
-          const audio = await blobToBase64(blob);
-          const out = await transcribeFn({ data: { audio, mime: blob.type, hint: expected } });
-          if (out.error) throw new Error(out.error);
-          if (!out.text) throw new Error("No hemos oído nada. Habla más cerca del micrófono.");
-          const res = { text: out.text, score: pronunciationScore(out.text, expected) };
-          setResult(res);
-          setState("done");
-          onResult?.(res);
-        } catch (e) {
-          setError(e instanceof Error ? e.message : "No se pudo procesar el audio.");
-          setState("error");
-        }
-      };
-      rec.current = r;
-      r.start();
-      setSeconds(0);
-      timer.current = window.setInterval(() => {
-        setSeconds((x) => {
-          if (x >= 59) stop();
-          return x + 1;
-        });
-      }, 1000);
-      setState("recording");
-    } catch (e) {
-      cleanup();
-      const name = e instanceof DOMException ? e.name : "";
-      if (name === "NotAllowedError" || name === "SecurityError") setState("denied");
-      else if (name === "NotFoundError") {
-        setError("No encontramos ningún micrófono en este dispositivo.");
-        setState("error");
-      } else {
-        setError("No se pudo acceder al micrófono. Puede que otra app lo esté usando.");
-        setState("error");
-      }
+      rec.current = listenEnglish({
+        onResult: (alts) => {
+          got.current = true;
+          const best = alts.map((text) => ({ text, score: pronunciationScore(text, expected) })).sort((a, b) => b.score - a.score)[0]!;
+          finish(best);
+        },
+        onError: (code) => {
+          got.current = true;
+          if (code === "not-allowed" || code === "service-not-allowed") setState("denied");
+          else if (code === "no-speech") {
+            setError("No hemos oído nada. Habla más cerca del micrófono.");
+            setState("error");
+          } else if (code === "audio-capture") {
+            setError("No encontramos ningún micrófono en este dispositivo.");
+            setState("error");
+          } else if (code === "aborted") setState("idle");
+          else {
+            setError("No se pudo reconocer la voz. Comprueba tu conexión e inténtalo de nuevo.");
+            setState("error");
+          }
+        },
+        onEnd: () => {
+          if (!got.current) {
+            setError("No hemos oído nada. Habla más cerca del micrófono.");
+            setState("error");
+          }
+        },
+      });
+      if (!rec.current) setState("unsupported");
+      else setState("recording");
+    } catch {
+      setError("No se pudo acceder al micrófono. Puede que otra app lo esté usando.");
+      setState("error");
     }
-  }
-
-  function stop() {
-    if (rec.current?.state === "recording") rec.current.stop();
   }
 
   const retry = (
@@ -200,21 +141,11 @@ export function ReadAloud({
           <Mic className="h-6 w-6" /> Pulsa y lee en voz alta
         </button>
       )}
-      {state === "requesting" && (
-        <p className="flex items-center justify-center gap-2 py-3 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Pidiendo permiso para usar el micrófono…
-        </p>
-      )}
       {state === "recording" && (
-        <button type="button" onClick={stop} className="flex w-full items-center justify-center gap-3 rounded-2xl bg-destructive py-4 text-base font-bold text-destructive-foreground active:scale-[0.98]">
+        <button type="button" onClick={() => rec.current?.stop()} className="flex w-full items-center justify-center gap-3 rounded-2xl bg-destructive py-4 text-base font-bold text-destructive-foreground active:scale-[0.98]">
           <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive-foreground opacity-75" /><span className="relative inline-flex h-3 w-3 rounded-full bg-destructive-foreground" /></span>
-          Grabando 0:{String(seconds).padStart(2, "0")} · Pulsa para terminar <Square className="h-5 w-5" />
+          Te escucho… Pulsa para terminar <Square className="h-5 w-5" />
         </button>
-      )}
-      {state === "processing" && (
-        <p className="flex items-center justify-center gap-2 py-3 text-sm font-semibold text-primary">
-          <Loader2 className="h-5 w-5 animate-spin" /> Analizando tu pronunciación…
-        </p>
       )}
       {state === "denied" && (
         <div className="space-y-3 text-sm">
@@ -224,7 +155,13 @@ export function ReadAloud({
         </div>
       )}
       {state === "unsupported" && (
-        <p className="flex items-start gap-2 text-sm text-muted-foreground"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-sun" /> Este navegador no permite grabar audio. Prueba con Chrome o Safari actualizados.</p>
+        <div className="space-y-3 text-sm">
+          <p className="flex items-start gap-2 text-muted-foreground"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-sun" /> Este navegador no reconoce la voz. Léelo en voz alta, compáralo con el audio y dinos cómo te ha salido.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => finish({ text: expected, score: 100 })} className="inline-flex h-11 items-center gap-2 rounded-full bg-mint-soft px-4 font-semibold text-accent-foreground"><ThumbsUp className="h-4 w-4" /> Me ha salido bien</button>
+            <button type="button" onClick={() => finish({ text: "", score: 40 })} className="inline-flex h-11 items-center gap-2 rounded-full bg-sun-soft px-4 font-semibold text-sun-foreground"><Repeat className="h-4 w-4" /> Tengo que repetirlo</button>
+          </div>
+        </div>
       )}
       {state === "error" && (
         <div className="space-y-3 text-sm">
@@ -240,11 +177,41 @@ export function ReadAloud({
               {result.score}%
             </span>
           </div>
-          <p className="text-sm text-muted-foreground">Hemos entendido: <span className="font-medium text-foreground">“{result.text}”</span></p>
+          {result.text && <p className="text-sm text-muted-foreground">Hemos entendido: <span className="font-medium text-foreground">“{result.text}”</span></p>}
           <p className="text-sm">{result.score >= 80 ? "¡Muy bien! Se te entiende perfectamente." : result.score >= 50 ? "Bien, pero algunas palabras no se reconocieron. Escucha y repite." : "Vuelve a escuchar el modelo e inténtalo otra vez despacio."}</p>
-          {retry}
+          {recognitionSupported() && retry}
         </div>
       )}
     </div>
+  );
+}
+
+/** Small microphone button that dictates English into a text field; hidden where the browser cannot recognise speech. */
+export function DictateButton({ onText, className }: { onText: (text: string) => void; className?: string }) {
+  const [ok, setOk] = useState(false);
+  const [on, setOn] = useState(false);
+  const rec = useRef<{ stop: () => void; abort: () => void } | null>(null);
+  useEffect(() => {
+    setOk(recognitionSupported());
+    return () => rec.current?.abort();
+  }, []);
+  if (!ok) return null;
+  function toggle() {
+    if (on) {
+      rec.current?.stop();
+      return;
+    }
+    stopSpeaking();
+    try {
+      rec.current = listenEnglish({ onResult: (alts) => alts[0] && onText(alts[0]), onError: () => setOn(false), onEnd: () => setOn(false) });
+      setOn(!!rec.current);
+    } catch {
+      setOn(false);
+    }
+  }
+  return (
+    <button type="button" onClick={toggle} aria-pressed={on} className={cn("inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-bold active:scale-95", on ? "bg-destructive text-destructive-foreground" : "bg-navy text-navy-foreground", className)}>
+      <Mic className={cn("h-4 w-4", on && "animate-pulse")} /> {on ? "Te escucho… pulsa para parar" : "Dictar en voz alta"}
+    </button>
   );
 }
