@@ -1,8 +1,9 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowRight, Flame, UserRound } from "lucide-react";
+import { ArrowRight, Flame, ShieldCheck, UserRound } from "lucide-react";
 import { Page, Loading } from "@/components/Page";
 import { blockStyle } from "@/components/SpaceBar";
-import { useAttempts, useItems, useNotes, useProfile, useUnits, streakFrom } from "@/lib/data";
+import { useAttempts, useItems, useNotes, useProfile, useRoles, useUnits, streakFrom } from "@/lib/data";
+import { isAdmin } from "@/lib/access";
 import { BLOCKS, CONSOLIDATED, levelFor, ofBlock, type Block } from "@/lib/learning";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ function Home() {
   const items = useItems();
   const attempts = useAttempts();
   const notes = useNotes();
+  const roles = useRoles();
   if (profile.isLoading) return <Loading />;
   if (profile.data && !profile.data.onboarded) return <Navigate to="/onboarding" />;
   const p = profile.data;
@@ -32,9 +34,16 @@ function Home() {
   return (
     <Page
       action={
-        <Link to="/profile" className="inline-flex h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-bold">
-          <UserRound className="h-4 w-4" /> Perfil
-        </Link>
+        <div className="flex gap-2">
+          {isAdmin(roles.data) && (
+            <Link to="/admin" className="inline-flex h-10 items-center gap-2 rounded-full bg-navy px-4 text-sm font-bold text-navy-foreground">
+              <ShieldCheck className="h-4 w-4" /> Administración
+            </Link>
+          )}
+          <Link to="/profile" className="inline-flex h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-bold">
+            <UserRound className="h-4 w-4" /> Perfil
+          </Link>
+        </div>
       }
     >
       <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-navy p-5 text-navy-foreground sm:p-7">

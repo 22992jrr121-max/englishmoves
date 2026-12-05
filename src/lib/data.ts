@@ -228,3 +228,15 @@ export async function ensureWorkUnit(u: WorkUnit) {
   await supabase.from("learned_items").insert(u.vocabulary.map((v) => ({ user_id, unit_id: data.id, block: "work", term: v.en, meaning: v.es, example: null })));
   return data;
 }
+
+/** Roles of the signed-in account (admin, student); none means the email has not been allowed yet. */
+export const rolesQuery = queryOptions({
+  queryKey: ["roles"],
+  queryFn: async () => {
+    const id = await uid();
+    const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", id);
+    if (error) throw error;
+    return data.map((r) => r.role as string);
+  },
+});
+export const useRoles = () => useQuery(rolesQuery);

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAccess } from "./access-middleware";
 
 const str = { type: "string" } as const;
 const strArr = { type: "array", items: str } as const;
@@ -13,7 +13,7 @@ const obj = (properties: Record<string, unknown>) => ({
 
 /** Gentle correction for one chat message; stored on the chat row. */
 export const correctChatMessage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAccess])
   .inputValidator((d) => z.object({ messageId: z.string().min(1).max(200), text: z.string().min(1).max(2000) }).parse(d))
   .handler(async ({ data, context }) => {
     const { generateJson } = await import("./ai.server");
@@ -35,7 +35,7 @@ export const correctChatMessage = createServerFn({ method: "POST" })
 
 /** Post-call feedback for a live speaking session. */
 export const summarizeCall = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAccess])
   .inputValidator((d) =>
     z.object({ scenario: z.string().max(80), transcript: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(2000) })).max(200) }).parse(d),
   )
@@ -80,7 +80,7 @@ async function examGate(supabase: import("@supabase/supabase-js").SupabaseClient
 
 /** Level exam built from the course's exam-practice tasks (answers never leave the server). */
 export const generateExam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAccess])
   .handler(async ({ context }) => {
     const { level, unlocked } = await examGate(context.supabase, context.userId);
     if (!unlocked) return { level, tasks: [] as import("./course").ExamTask[], error: "Aún no has desbloqueado el examen de este nivel." };
@@ -95,7 +95,7 @@ export const generateExam = createServerFn({ method: "POST" })
 
 /** Grades the exam on the server, records it and moves the student up a level when passed. */
 export const submitExam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAccess])
   .inputValidator((d) => z.object({ answers: z.record(z.string(), z.record(z.string(), z.string().max(500))) }).parse(d))
   .handler(async ({ data, context }) => {
     const { examScore, examPassed, nextLevel, checkCourseAnswer } = await import("./learning");

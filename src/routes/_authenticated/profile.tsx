@@ -1,11 +1,12 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, LogOut } from "lucide-react";
+import { Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Page, Loading } from "@/components/Page";
-import { useProfile } from "@/lib/data";
+import { useProfile, useRoles } from "@/lib/data";
+import { isAdmin } from "@/lib/access";
 import { BLOCKS, COURSE_LEVELS, LEVELS, levelFor, type Block } from "@/lib/learning";
 import { WORK_AREAS } from "@/lib/work";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
 
 function Profile() {
   const profile = useProfile();
+  const roles = useRoles();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [name, setName] = useState("");
@@ -99,6 +101,7 @@ function Profile() {
         <button onClick={save} disabled={saving} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-bold text-primary-foreground">
           {saving && <Loader2 className="h-4 w-4 animate-spin" />} Guardar cambios
         </button>
+        {isAdmin(roles.data) && <Link to="/admin" className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy font-bold text-navy-foreground"><ShieldCheck className="h-4 w-4" /> Administración: correos autorizados</Link>}
         <p className="text-xs text-muted-foreground">Plan actual: gratuito.</p>
       </div>
     </Page>

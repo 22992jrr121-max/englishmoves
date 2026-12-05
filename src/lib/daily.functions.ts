@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAccess } from "./access-middleware";
 import { LEVELS, type Level } from "./learning";
 import { chooseExamForm, planPlacement, promotionDecision, scoreClosed, type PlacementResults, type Rubric } from "./daily-rules";
 import type { ExamResult, PlacementStep, PublicExam } from "./daily";
@@ -10,7 +10,7 @@ const choices = z.record(z.string().max(60), z.number().int().min(0).max(9));
 
 /** Starts or resumes the Cotidiano placement test and, when a block of answers arrives, grades it and returns the next step. */
 export const placementStep = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAccess])
   .inputValidator((d) => z.object({ answers: choices.optional(), restart: z.boolean().optional() }).parse(d ?? {}))
   .handler(async ({ data, context }): Promise<PlacementStep> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -63,7 +63,7 @@ export const placementStep = createServerFn({ method: "POST" })
 
 /** Opens the exam of the student's Cotidiano level; a retry gets the other form. Keys never leave the server. */
 export const getDailyExam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAccess])
   .handler(async ({ context }): Promise<{ exam: PublicExam | null; error: string | null }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { examForms, publicReading, publicListening } = await import("./daily.server");
@@ -104,7 +104,7 @@ export const getDailyExam = createServerFn({ method: "POST" })
 
 /** Grades the exam on the server (keys + AI rubric), records it once and opens the next level when passed. */
 export const submitDailyExam = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireAccess])
   .inputValidator((d) => z.object({ closed: choices, writing: z.string().max(4000), turn1: z.string().max(2000), turn2: z.string().max(2000) }).parse(d))
   .handler(async ({ data, context }): Promise<{ result: ExamResult | null; error: string | null }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

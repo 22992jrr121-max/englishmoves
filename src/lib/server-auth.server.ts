@@ -1,6 +1,7 @@
-// Verifies a Supabase access token from a raw request/WebSocket and returns an RLS-scoped client.
+// Verifies a Supabase access token from a raw request/WebSocket, checks the user is allowed in, and returns an RLS-scoped client.
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { hasAccess } from "./access";
 
 export async function verifyAccessToken(token: string | null | undefined) {
   const url = process.env["SUPABASE_URL"];
@@ -19,6 +20,9 @@ export async function verifyAccessToken(token: string | null | undefined) {
   });
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user) return null;
+  // Signed in is not enough: the email must have been allowed by an administrator (student or admin role).
+  const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+  if (!hasAccess((roles ?? []).map((r) => r.role))) return null;
   return { supabase, userId: data.user.id };
 }
 
