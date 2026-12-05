@@ -124,3 +124,33 @@ export const submitExam = createServerFn({ method: "POST" })
     if (up) await supabaseAdmin.from("profiles").update({ level: up }).eq("id", context.userId);
     return { passed, score, newLevel: up, review, error: null as string | null };
   });
+
+/** Doubts tutor: one short answer about the exercise on screen, tuned to the study space, its level and (Trabajo) the job. Nothing is stored. */
+export const askTutor = createServerFn({ method: "POST" })
+  .middleware([requireAccess])
+  .inputValidator((d) =>
+    z
+      .object({
+        block: z.enum(["daily", "general", "work"]),
+        question: z.string().trim().min(1).max(500),
+        screen: z.string().max(3500),
+        history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(1500) })).max(6),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { answerDoubt, tutorInstructions } = await import("./tutor.server");
+    const { levelFor } = await import("./learning");
+    const { jobOf } = await import("./work-job");
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("level, level_daily, level_work, work_area, job_description")
+      .eq("id", context.userId)
+      .single();
+    return answerDoubt({
+      instructions: tutorInstructions({ block: data.block, level: levelFor(profile, data.block), job: jobOf(profile) }),
+      screen: data.screen,
+      history: data.history,
+      question: data.question,
+    });
+  });

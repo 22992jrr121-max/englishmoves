@@ -7,6 +7,7 @@ import { Dock } from "@/components/Dock";
 import { Logo } from "@/components/Logo";
 import { NotesFab } from "@/components/NotesFab";
 import { Loading } from "@/components/Page";
+import { TutorFab } from "@/components/TutorFab";
 import { SpaceBar } from "@/components/SpaceBar";
 import { rememberSpace, useSpace } from "@/hooks/use-space";
 import { hasAccess } from "@/lib/access";
@@ -35,11 +36,12 @@ function Layout() {
   return (
     <div className="min-h-screen overflow-x-clip bg-background">
       {space && <SpaceBar block={space} />}
-      <div className={space ? "pb-44" : "pb-10"}>
+      <div data-tutor-screen className={space ? "pb-44" : "pb-10"}>
         <Outlet />
       </div>
       {space && <Dock block={space} />}
       {space && <NotesFab block={space} />}
+      {space && <TutorFab block={space} />}
     </div>
   );
 }
