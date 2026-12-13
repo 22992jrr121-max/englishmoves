@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import a2 from "@/content/daily/A2.json";
 import b1 from "@/content/daily/B1.json";
+import b2 from "@/content/daily/B2.json";
 import { bonusPractice, checkDailyPractice, expandedState, languagePractice, type ObjectivePracticeItem } from "@/lib/daily-practice";
 import { variantPassed, type VariantState } from "@/lib/daily-rules";
 import type { DailyUnit } from "@/lib/daily";
@@ -118,5 +119,65 @@ describe("Uploaded Cotidiano B1 expansion", () => {
     const item = b1Items.find((x): x is Extract<ObjectivePracticeItem, { type: "fill_blank" }> => x.type === "fill_blank" && x.accepted_answers.includes("next to"));
     if (!item) throw new Error("Missing two-word answer");
     expect(checkDailyPractice(item, "  Next   to ")).toBe(true);
+  });
+});
+
+const b2Units = b2.units as DailyUnit[];
+const b2Variants = b2Units.flatMap((unit) => unit.variants);
+
+describe("Uploaded Cotidiano B2 expansion", () => {
+  it("adds 108 uniquely identified items to all 18 real situations", () => {
+    expect(b2Units).toHaveLength(6);
+    expect(b2Variants).toHaveLength(18);
+    const items = b2Variants.flatMap((v) => v.extraPractice?.items ?? []);
+    expect(items).toHaveLength(108);
+    expect(new Set(items.map((item) => item.id)).size).toBe(108);
+    for (const unit of b2Units) expect(unit.variants.map((v) => v.context)).toEqual(["work", "travel", "daily"]);
+  });
+  it("scores eight questions per situation and requires six correct answers", () => {
+    for (const v of b2Variants) expect(v.reading.items.length + v.listening.items.length + languagePractice(v).length).toBe(8);
+    expect(variantPassed({ correct: 6, total: 8 })).toBe(true);
+    expect(variantPassed({ correct: 5, total: 8 })).toBe(false);
+  });
+  it("keeps one optional transfer outside the score and preserves guided order", () => {
+    for (const v of b2Variants) {
+      const items = v.extraPractice?.items ?? [];
+      expect(items.map((item) => item.type)).toEqual(["multiple_choice", "multiple_choice", "fill_blank", "fill_blank", "sentence_ordering", "open_situation"]);
+      expect(v.extraPractice?.guided_order).toEqual(items.map((item) => item.id));
+      expect(items.filter((item) => !item.counts_toward_70_percent).map((item) => item.type)).toEqual(["open_situation"]);
+      expect(bonusPractice(v)).toHaveLength(0);
+    }
+  });
+  it("retains all 18 recorded MP3 audio references", () => {
+    for (const v of b2Variants) expect(v.listening.audio).toMatch(/^\/__l5e\/assets-v1\/.+\.mp3$/);
+  });
+  it("checks every uploaded answer locally and rejects incorrect responses", () => {
+    for (const v of b2Variants) for (const item of v.extraPractice?.items ?? []) {
+      if (item.type === "multiple_choice") {
+        expect(new Set(item.options).size).toBe(4);
+        expect(item.options[item.answer_index]).toBe(item.model_answer_en);
+        expect(checkDailyPractice(item, item.answer_index)).toBe(true);
+        expect(checkDailyPractice(item, (item.answer_index + 1) % 4)).toBe(false);
+      }
+      if (item.type === "fill_blank") {
+        expect(item.sentence?.match(/__/g)).toHaveLength(1);
+        for (const answer of item.accepted_answers) expect(checkDailyPractice(item, `  ${answer.toUpperCase().replaceAll(" ", "   ")}  `)).toBe(true);
+        expect(checkDailyPractice(item, "incorrect-word")).toBe(false);
+      }
+      if (item.type === "sentence_ordering") {
+        expect(item.correct_order.map((index) => item.chunks[index]).join(" ")).toBe(item.model_answer_en);
+        expect(checkDailyPractice(item, item.correct_order)).toBe(true);
+        expect(checkDailyPractice(item, [])).toBe(false);
+      }
+    }
+  });
+  it("preserves completed progress and reopens only outdated unfinished language", () => {
+    for (const v of b2Variants) {
+      const done: VariantState = { done: true, step: 6, correct: 3, total: 3 };
+      expect(expandedState(v, done)).toBe(done);
+      const old: VariantState = { done: false, step: 5, correct: 3, total: 3, marks: { reading: [1, 1], listening: [1, 1], language: [1, 1] }, draft: "My saved B2 answer" };
+      expect(expandedState(v, old)).toMatchObject({ step: 2, correct: 2, total: 2, draft: "My saved B2 answer", marks: { reading: [1, 1], listening: [1, 1] } });
+      expect(expandedState(v, old).marks?.language).toBeUndefined();
+    }
   });
 });

@@ -34,7 +34,8 @@
 - [x] Extra practice from existing content in the three spaces + failed questions repeated (General sections, extra rounds)
 - [x] Integrate uploaded Cotidiano A2 expansion: 90 new items, seven scored questions per situation, optional transfer/bonus, original content/audio and completed progress preserved; mobile recovery 4/7 → 5/7 and saved desktop progress verified
 - [x] Integrate uploaded Cotidiano B1 expansion: 108 new items on the 18 real situations, eight scored questions per situation (6 to pass), optional transfer; recorded audio and original texts kept; mobile walk-through verified
-- [ ] Cotidiano expansion for A1, B2, C1, C2 (waits on Jessica's packages)
+- [x] Integrate uploaded Cotidiano B2 expansion: 108 items on 18 real situations; original content/audio and progress preserved; 49 tests pass, signed-in mobile completion 8/8 and desktop saved progress verified
+- [ ] Cotidiano expansion for A1, C1, C2 (waits on Jessica's packages)
 
 ## Improvements agreed after the audit
 - [x] Guided mode: units in order, sections/steps in order (three spaces)
