@@ -24,7 +24,7 @@
 - The current space comes from `useSpace()` (`src/hooks/use-space.ts`, derived from the URL); the layout shows the space bar, dock and notebook only inside a space, and `/home` is the space picker.
 - `notes.block` and `chat_messages.block` store the space; `/api/chat` requires `block` in the body and picks Emma's topic focus from it; speaking scenarios carry their `block` in `SCENARIOS`.
 - Levels are per space: `profiles.level` (General, changed only by the exam), `level_daily`, `level_work`; always read them with `levelFor(profile, block)`.
-- Cotidiano is the static "Vida cotidiana" package: practice in `src/content/daily/<LEVEL>.json` loaded on demand via `src/lib/daily.ts`; progress is a `units` row (`topic` = unit id, `content` = DailyState per situation) so review/history keep working — no AI generation.
+- Cotidiano loads static level JSON via `daily.ts`; `units.content` stores DailyState. Additive `extraPractice` uses `daily-practice.ts`: preserve original audio/content and completed progress; reopen only outdated unfinished language steps.
 - `src/content/daily/*.private.json` (placement and exam keys, models, transcripts) are imported only from `src/lib/daily.server.ts`; `daily.functions.ts` returns projections without answers — never import them from client code.
 - Cotidiano rules (placement routing, exam cut-offs, form rotation, unit progress) are pure functions in `src/lib/daily-rules.ts`, tested in `src/test/daily-rules.test.ts`.
 - `profiles.level_daily` is written only by server functions with the admin client (placement, exam); a trigger ignores student edits. Attempts live in `daily_attempts` (student read-only; one open attempt per kind, claimed as `grading` before marking to stop double promotion).

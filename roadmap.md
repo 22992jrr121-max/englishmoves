@@ -32,7 +32,7 @@
 - [x] Fix: first pass through a new unit now counts towards vocabulary mastery (review cache refreshed after the unit is created)
 - [x] Fix: review no longer shows "nothing to review" when attempts load after the vocabulary
 - [x] Extra practice from existing content in the three spaces + failed questions repeated (General sections, extra rounds)
-- [ ] Integrate Jessica's new exercise material (waits on her package)
+- [x] Integrate uploaded Cotidiano A2 expansion: 90 new items, seven scored questions per situation, optional transfer/bonus, original content/audio and completed progress preserved; mobile recovery 4/7 → 5/7 and saved desktop progress verified
 
 ## Improvements agreed after the audit
 - [x] Guided mode: units in order, sections/steps in order (three spaces)

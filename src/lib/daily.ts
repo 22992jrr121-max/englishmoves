@@ -2,6 +2,7 @@
 import index from "@/content/daily/index.json";
 import type { Level } from "./learning";
 import type { DailyContext } from "./daily-rules";
+import type { DailyExpansion } from "./daily-practice";
 
 export type DailyIndexEntry = { id: string; level: Level; order: number; title: string; objective: string; scenes: Record<DailyContext, string> };
 export const DAILY_INDEX = index as DailyIndexEntry[];
@@ -17,6 +18,7 @@ export type DailyVariant = {
   language: { tip: string; items: DailyItem[] };
   writing: { prompt: string; checks: string[]; model: string };
   speaking: { role: string; opening: string; first: string; followup: string; second: string; model: string; checks: string[] };
+  extraPractice?: DailyExpansion;
 };
 export type DailyUnit = { id: string; level: Level; order: number; title: string; objective: string; variants: DailyVariant[] };
 

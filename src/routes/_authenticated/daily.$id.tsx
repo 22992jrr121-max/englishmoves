@@ -9,8 +9,10 @@ import { Page, Loading, Empty } from "@/components/Page";
 import { TutorReview } from "@/components/TutorReview";
 import { DictateButton, ListenButton } from "@/components/audio";
 import { AudioPlayer, QuestionSet, contextEmoji } from "@/components/daily";
+import { DailyBonus, DailyPractice, ExpandedLanguage } from "@/components/DailyPractice";
+import { bonusPractice, expandedState, languagePractice, originalPractice, type ObjectivePracticeItem } from "@/lib/daily-practice";
 import { ensureDailyUnit, useProfile, useRecordAttempt, useUnits } from "@/lib/data";
-import { DAILY_INDEX, loadDailyUnit, type DailyItem, type DailyUnit, type DailyVariant } from "@/lib/daily";
+import { DAILY_INDEX, loadDailyUnit, type DailyUnit, type DailyVariant } from "@/lib/daily";
 import { DAILY_STEPS, STEP_LABEL, dailyUnitOpen, isDailyPreference, suggestedContext, unitProgress, variantPassed, variantScore, type DailyContext, type DailyState, type DailyStep, type VariantState } from "@/lib/daily-rules";
 import { LEVELS, type Level } from "@/lib/learning";
 import { PASS_MARK, unitOpenInLevel } from "@/lib/guided";
@@ -76,7 +78,7 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
   const inProgress = u.variants.find((v) => { const s = state.variants[v.context]; return s && !s.done && s.step > 0; })?.context;
   const ctx = ctxSel ?? inProgress ?? suggested;
   const variant = u.variants.find((v) => v.context === ctx) ?? u.variants[0]!;
-  const vs = state.variants[variant.context] ?? EMPTY;
+  const vs = expandedState(variant, state.variants[variant.context] ?? EMPTY);
   const reached = vs.done ? DAILY_STEPS.length - 1 : Math.min(vs.step, DAILY_STEPS.length - 1);
   const stepIdx = Math.min(stepSel ?? reached, reached);
   const step = DAILY_STEPS[stepIdx]!;
@@ -90,7 +92,7 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
     const p = unitProgress(content);
     await supabase
       .from("units")
-      .update({ content, progress: p.progress, status: p.done ? "done" : "in_progress", score: p.done ? p.score : r.score, updated_at: new Date().toISOString() })
+      .update({ content, progress: r.status === "done" ? 100 : p.progress, status: p.done || r.status === "done" ? "done" : "in_progress", score: p.done ? p.score : r.score, updated_at: new Date().toISOString() })
       .eq("id", r.id);
     await qc.invalidateQueries({ queryKey: ["daily-row", u.id] });
     qc.invalidateQueries({ queryKey: ["units"] });
@@ -103,11 +105,12 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
   const finishQuestions = (s: DailyStep, i: number) => (correct: number, total: number, missed: number[]) => save({ step: i + 1, marks: { [s]: [correct, total] }, missed: { [s]: missed } }, i + 1);
   // Reinforcement round: only the questions failed at the first try (older progress without that detail repeats the whole step).
   const QUESTION_STEPS = ["reading", "listening", "language"] as const;
+  const questions = { reading: originalPractice(variant.reading.items), listening: originalPractice(variant.listening.items), language: languagePractice(variant) };
   const pending = QUESTION_STEPS.flatMap((st) => {
-    const items: DailyItem[] = variant[st].items;
+    const items = questions[st];
     const mark = vs.marks?.[st];
     const idxs = vs.missed?.[st] ?? (mark && mark[0] < mark[1] ? items.map((_, i) => i) : []);
-    return idxs.filter((i) => items[i]).map((i) => ({ step: st, i, item: items[i]! }));
+    return idxs.flatMap((i) => { const item = items[i]; return item ? [{ step: st, i, item }] : []; });
   });
   const score = variantScore(vs);
   const passed = variantPassed(vs);
@@ -115,9 +118,9 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
     const patch: Pick<VariantState, "marks" | "missed"> = { marks: {}, missed: {} };
     for (const st of QUESTION_STEPS) {
       const left = pending.filter((p, n) => p.step === st && still.includes(n)).map((p) => p.i);
-      const total = variant[st].items.length;
-      patch.marks![st] = [total - left.length, total];
-      patch.missed![st] = left;
+      const total = questions[st].length;
+      if (patch.marks) patch.marks[st] = [total - left.length, total];
+      if (patch.missed) patch.missed[st] = left;
     }
     setReinforce(false);
     await save(patch);
@@ -125,6 +128,8 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
   }
   const log = (type: string) => (item: { prompt: string; options: string[]; answer: number }, picked: number) =>
     record({ unit_id: r.id, block: "daily", exercise_type: type, prompt: item.prompt, answer: item.options[picked] ?? "", expected: item.options[item.answer] ?? "", correct: picked === item.answer, score: picked === item.answer ? 100 : 0 });
+  const logPractice = (type: string) => (item: ObjectivePracticeItem, answer: string, correct: boolean) =>
+    record({ unit_id: r.id, block: "daily", exercise_type: `${type}_${item.type}`, prompt: item.prompt_es, answer, expected: item.model_answer_en, correct, score: correct ? 100 : 0 });
 
   return (
     <Page>
@@ -189,7 +194,7 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
         {step === "language" && (
           <>
             <p className="rounded-3xl bg-card p-5 leading-relaxed shadow-soft">💡 {variant.language.tip}</p>
-            <QuestionSet items={variant.language.items} onFirstTry={log("language")} onDone={finishQuestions("language", 2)} />
+            {variant.extraPractice ? <ExpandedLanguage variant={variant} onAnswer={logPractice("language")} onDone={finishQuestions("language", 2)} /> : <QuestionSet items={variant.language.items} onFirstTry={log("language")} onDone={finishQuestions("language", 2)} />}
           </>
         )}
 
@@ -223,10 +228,11 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
                   <details className="rounded-2xl bg-card p-4 shadow-soft"><summary className="cursor-pointer font-bold text-primary">Ver el texto de lectura</summary><p lang="en" className="mt-2 whitespace-pre-line text-sm leading-relaxed">{variant.reading.text}</p></details>
                 )}
                 {pending.some((p) => p.step === "listening") && <AudioPlayer src={variant.listening.audio} label="Audio de la escucha" />}
-                <QuestionSet items={pending.map((p) => p.item)} onFirstTry={log("reinforce")} onDone={finishReinforce} doneLabel="Terminar el refuerzo" />
+                <DailyPractice key={`reinforce-${pending.map((p) => `${p.step}-${p.i}`).join("-")}`} items={pending.map((p) => p.item)} onAnswer={logPractice("reinforce")} onDone={finishReinforce} doneLabel="Terminar el refuerzo" />
               </div>
             )}
             {(vs.done || passed) && <ExtraPractice block="daily" unitId={r.id} cards={[]} sentences={practiceSentences([variant.reading.text, variant.listening.transcript, variant.writing.model, variant.speaking.opening, variant.speaking.followup, variant.speaking.model])} sentenceCount={8} />}
+            <DailyBonus items={bonusPractice(variant)} onAnswer={logPractice("bonus")} />
             {vs.done ? (
               <div className="rounded-3xl bg-mint-soft p-5 text-center">
                 <p className="font-extrabold text-navy">🏆 Situación completada</p>
