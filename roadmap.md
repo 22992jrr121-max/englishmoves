@@ -23,6 +23,7 @@
 - [ ] Trabajo as a static catalogue by professional area (waits on Jessica's content package)
 
 ## Mobile audio and doubts tutor
-- [ ] Reliable on-device pronunciation with visible errors and shared text playback
-- [ ] Tutor close button and input stay visible; replies scroll inside the panel
-- [ ] Tests and signed-in mobile verification
+- [x] On-device pronunciation starts synchronously; visible errors and shared text playback tested
+- [x] Tutor close button and input stay visible; replies scroll inside the panel
+- [x] Tests and signed-in mobile verification (including simulated keyboard; 59 tests pass)
+- [ ] Confirm audible pronunciation on Jessica’s physical phone after publishing (requires her device)
