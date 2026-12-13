@@ -1,4 +1,5 @@
 # English Moves roadmap
+- [x] Integrate 54 uploaded Trabajo A2 exercises: local correction and reinforcement, original content and completed units preserved; 22 tests pass, signed-in mobile completion and desktop saved 8/8 answers verified
 - [x] Integrate 54 uploaded Trabajo A1 exercises: local correction, reinforcement, original content and completed units preserved; signed-in mobile 8/8 completion and desktop saved answers verified
 - [x] Cloud, auth, schema
 - [x] AI server functions (unit generation, correction, TTS, STT)

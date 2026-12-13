@@ -1,1 +1,1642 @@
-{"units": [{"id": "CRR3-A2-01", "area": "auditoria-crr3", "level": "A2", "order": 1, "title": "Preparar la reunión inicial de auditoría", "scenario": "Organizas la reunión de apertura con desarrollo, validación y negocio.", "minutes": 30, "goal": "Resolver en inglés la situación laboral: organizas la reunión de apertura con desarrollo, validación y negocio.", "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "vocabulary": [{"en": "kick-off meeting", "es": "reunión inicial"}, {"en": "scope", "es": "alcance"}, {"en": "evidence request", "es": "solicitud de evidencias"}, {"en": "development team", "es": "equipo de desarrollo"}, {"en": "validation team", "es": "equipo de validación"}], "quiz": {"id": "CRR3-A2-01-V1", "prompt": "What is the best Spanish meaning of 'kick-off meeting' in this audit context?", "options": ["alcance", "reunión inicial", "solicitud de evidencias", "equipo de desarrollo"], "answer": 1}, "reading": {"id": "CRR3-A2-01-R1", "text": "The kick-off meeting is on Thursday. The model development team will explain the PD model. The validation team will describe its independent tests. Internal audit will explain the scope and the evidence request.", "question": "What will the validation team describe?", "model": "It will describe its independent tests."}, "listening": {"id": "CRR3-A2-01-L1", "script": "Model owner: What will you discuss at the kick-off meeting? Internal auditor: We will discuss the audit scope and the evidence we need. Model owner: Who will explain the independent tests? Internal auditor: The validation team will explain them.", "question": "What does the internal auditor say after: 'Who will explain the independent tests?'", "model": "The validation team will explain them."}, "sentence": {"id": "CRR3-A2-01-T1", "prompt": "Traduce al inglés: El equipo de validación explicará sus pruebas independientes.", "model": "The validation team will explain its independent tests."}, "email": {"id": "CRR3-A2-01-W1", "prompt": "Convoca una reunión inicial y enumera dos puntos del orden del día.", "words": "30–60", "model": "Subject: Kick-off meeting for the PD model review\nHello all,\nCould we meet on Thursday at 10:00? We will discuss the audit scope and the initial evidence request. Please let me know if you can attend.\nKind regards,\nAna", "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "roleplay": {"id": "CRR3-A2-01-S1", "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.", "turns": [{"teacher": "What will you discuss at the kick-off meeting?", "model": "We will discuss the audit scope and the evidence we need."}, {"teacher": "Who will explain the independent tests?", "model": "The validation team will explain them."}], "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "official": {"title": "ECB guide to internal models, June 2026: Internal validation", "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf", "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.", "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."}}, {"id": "CRR3-A2-02", "area": "auditoria-crr3", "level": "A2", "order": 2, "title": "Seguir una solicitud de evidencias", "scenario": "La extracción de datos llegó, pero aún no has recibido el diccionario de variables.", "minutes": 30, "goal": "Resolver en inglés la situación laboral: la extracción de datos llegó, pero aún no has recibido el diccionario de variables.", "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "vocabulary": [{"en": "loan extract", "es": "extracción de préstamos"}, {"en": "data dictionary", "es": "diccionario de datos"}, {"en": "field", "es": "campo"}, {"en": "account ID", "es": "identificador de cuenta"}, {"en": "pending", "es": "pendiente"}], "quiz": {"id": "CRR3-A2-02-V1", "prompt": "What is the best Spanish meaning of 'loan extract' in this audit context?", "options": ["diccionario de datos", "campo", "extracción de préstamos", "identificador de cuenta"], "answer": 2}, "reading": {"id": "CRR3-A2-02-R1", "text": "On Monday, the data owner sent the loan extract. The extract contains account IDs and dates. The data dictionary has not arrived, so the audit team cannot confirm the meaning of two fields.", "question": "Why can the audit team not confirm two fields?", "model": "Because the data dictionary has not arrived."}, "listening": {"id": "CRR3-A2-02-L1", "script": "Model owner: What have you received, and what is pending? Internal auditor: We have received the loan extract, but the data dictionary is still pending. Model owner: Why do you need the dictionary? Internal auditor: We need it to understand two fields.", "question": "What does the internal auditor say after: 'Why do you need the dictionary?'", "model": "We need it to understand two fields."}, "sentence": {"id": "CRR3-A2-02-T1", "prompt": "Traduce al inglés: Recibimos la extracción el lunes, pero el diccionario sigue pendiente.", "model": "We received the extract on Monday, but the dictionary is still pending."}, "email": {"id": "CRR3-A2-02-W1", "prompt": "Agradece la extracción y recuerda amablemente el documento pendiente.", "words": "30–60", "model": "Subject: Data dictionary for the loan extract\nHello Emma,\nThank you for sending the loan extract on Monday. We have received it. Could you also send the data dictionary? We need it to confirm the meaning of two fields.\nKind regards,\nAna", "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "roleplay": {"id": "CRR3-A2-02-S1", "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.", "turns": [{"teacher": "What have you received, and what is pending?", "model": "We have received the loan extract, but the data dictionary is still pending."}, {"teacher": "Why do you need the dictionary?", "model": "We need it to understand two fields."}], "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "official": {"title": "ECB guide to internal models, June 2026: Data governance", "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf", "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.", "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."}}, {"id": "CRR3-A2-03", "area": "auditoria-crr3", "level": "A2", "order": 3, "title": "Explicar una hipótesis de datos del modelo PD", "scenario": "Durante una revisión de PD, detectas que el equipo excluyó registros sin fecha.", "minutes": 30, "goal": "Resolver en inglés la situación laboral: durante una revisión de PD, detectas que el equipo excluyó registros sin fecha.", "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "vocabulary": [{"en": "exclude", "es": "excluir"}, {"en": "record", "es": "registro"}, {"en": "default date", "es": "fecha de incumplimiento"}, {"en": "sample", "es": "muestra"}, {"en": "incomplete", "es": "incompleto"}], "quiz": {"id": "CRR3-A2-03-V1", "prompt": "What is the best Spanish meaning of 'exclude' in this audit context?", "options": ["registro", "fecha de incumplimiento", "muestra", "excluir"], "answer": 3}, "reading": {"id": "CRR3-A2-03-R1", "text": "The PD development team excluded records without a default date. The team assumed that these records were incomplete. Ana asks how many records were removed and whether the exclusion changed the sample.", "question": "Why were some records excluded?", "model": "They had no default date and were treated as incomplete."}, "listening": {"id": "CRR3-A2-03-L1", "script": "Model owner: What assumption did the team make? Internal auditor: The team assumed that records without a default date were incomplete. Model owner: What number would you ask for? Internal auditor: I would ask for the number of excluded records.", "question": "What does the internal auditor say after: 'What number would you ask for?'", "model": "I would ask for the number of excluded records."}, "sentence": {"id": "CRR3-A2-03-T1", "prompt": "Traduce al inglés: ¿Cuántos registros se excluyeron de la muestra?", "model": "How many records were excluded from the sample?"}, "email": {"id": "CRR3-A2-03-W1", "prompt": "Pregunta cuántos registros se excluyeron y qué efecto tuvo en la muestra.", "words": "30–60", "model": "Subject: Records excluded from the PD sample\nHello Emma,\nI understand that records without a default date were excluded. How many records were removed? Did the exclusion change the development sample?\nKind regards,\nAna", "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "roleplay": {"id": "CRR3-A2-03-S1", "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.", "turns": [{"teacher": "What assumption did the team make?", "model": "The team assumed that records without a default date were incomplete."}, {"teacher": "What number would you ask for?", "model": "I would ask for the number of excluded records."}], "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "official": {"title": "ECB guide to internal models, June 2026: Data governance", "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf", "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.", "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."}}, {"id": "CRR3-A2-04", "area": "auditoria-crr3", "level": "A2", "order": 4, "title": "Preguntar por la recuperación y la LGD", "scenario": "Una tabla de LGD muestra recuperaciones, pero no se indica el periodo cubierto.", "minutes": 30, "goal": "Resolver en inglés la situación laboral: una tabla de LGD muestra recuperaciones, pero no se indica el periodo cubierto.", "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "vocabulary": [{"en": "recovery", "es": "recuperación"}, {"en": "observation period", "es": "periodo de observación"}, {"en": "start date", "es": "fecha de inicio"}, {"en": "end date", "es": "fecha de fin"}, {"en": "case", "es": "caso"}], "quiz": {"id": "CRR3-A2-04-V1", "prompt": "What is the best Spanish meaning of 'recovery' in this audit context?", "options": ["recuperación", "periodo de observación", "fecha de inicio", "fecha de fin"], "answer": 0}, "reading": {"id": "CRR3-A2-04-R1", "text": "The LGD file includes recoveries from several years. The model owner says that all completed cases are included. Ana cannot see the start and end dates of the observation period.", "question": "Which dates can Ana not see?", "model": "She cannot see the start and end dates of the observation period."}, "listening": {"id": "CRR3-A2-04-L1", "script": "Model owner: What is unclear in the LGD file? Internal auditor: The observation period is unclear. I cannot see its start and end dates. Model owner: What does the file include? Internal auditor: It includes recoveries from several years.", "question": "What does the internal auditor say after: 'What does the file include?'", "model": "It includes recoveries from several years."}, "sentence": {"id": "CRR3-A2-04-T1", "prompt": "Traduce al inglés: Necesitamos confirmar el periodo de observación de las recuperaciones.", "model": "We need to confirm the observation period for the recoveries."}, "email": {"id": "CRR3-A2-04-W1", "prompt": "Solicita las fechas de inicio y fin del periodo de observación.", "words": "30–60", "model": "Subject: Observation period for LGD recoveries\nHello Emma,\nCould you confirm the start and end dates of the observation period in the LGD file? We need this information to understand the recoveries included.\nKind regards,\nAna", "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "roleplay": {"id": "CRR3-A2-04-S1", "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.", "turns": [{"teacher": "What is unclear in the LGD file?", "model": "The observation period is unclear. I cannot see its start and end dates."}, {"teacher": "What does the file include?", "model": "It includes recoveries from several years."}], "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "official": {"title": "ECB guide to internal models, June 2026: Credit risk", "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf", "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.", "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."}}, {"id": "CRR3-A2-05", "area": "auditoria-crr3", "level": "A2", "order": 5, "title": "Diferenciar requisito, práctica y evidencia", "scenario": "Al leer un resumen de CRR3, separas lo que exige la norma de lo que hace el banco.", "minutes": 30, "goal": "Resolver en inglés la situación laboral: al leer un resumen de CRR3, separas lo que exige la norma de lo que hace el banco.", "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "vocabulary": [{"en": "requirement", "es": "requisito"}, {"en": "practice", "es": "práctica"}, {"en": "evidence", "es": "evidencia"}, {"en": "policy", "es": "política interna"}, {"en": "control", "es": "control"}], "quiz": {"id": "CRR3-A2-05-V1", "prompt": "What is the best Spanish meaning of 'requirement' in this audit context?", "options": ["práctica", "requisito", "evidencia", "política interna"], "answer": 1}, "reading": {"id": "CRR3-A2-05-R1", "text": "A requirement is a rule in the regulation. A bank practice is the way the bank works. Evidence is the information that helps the auditor check that practice. A policy alone does not show that every control worked.", "question": "Does a policy alone show that every control worked?", "model": "No. The auditor also needs evidence of how the control operated."}, "listening": {"id": "CRR3-A2-05-L1", "script": "Model owner: What is the difference between a policy and evidence? Internal auditor: A policy describes a process. Evidence shows what happened in practice. Model owner: What example could you request? Internal auditor: I could request a recent control record.", "question": "What does the internal auditor say after: 'What example could you request?'", "model": "I could request a recent control record."}, "sentence": {"id": "CRR3-A2-05-T1", "prompt": "Traduce al inglés: La política describe el proceso, pero necesitamos evidencia de su ejecución.", "model": "The policy describes the process, but we need evidence that it operated."}, "email": {"id": "CRR3-A2-05-W1", "prompt": "Pide un ejemplo de ejecución del control, además de la política.", "words": "30–60", "model": "Subject: Evidence for the model control\nHello Emma,\nThank you for the policy. Could you also share one recent example showing how the control operated? This will help us understand the practice.\nKind regards,\nAna", "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "roleplay": {"id": "CRR3-A2-05-S1", "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.", "turns": [{"teacher": "What is the difference between a policy and evidence?", "model": "A policy describes a process. Evidence shows what happened in practice."}, {"teacher": "What example could you request?", "model": "I could request a recent control record."}], "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "official": {"title": "ECB guide to internal models, June 2026: Internal audit", "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf", "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.", "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."}}, {"id": "CRR3-A2-06", "area": "auditoria-crr3", "level": "A2", "order": 6, "title": "Comunicar una observación sin exagerar", "scenario": "Has visto un documento sin firma y necesitas verificar si se aprobó.", "minutes": 30, "goal": "Resolver en inglés la situación laboral: has visto un documento sin firma y necesitas verificar si se aprobó.", "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "vocabulary": [{"en": "approval", "es": "aprobación"}, {"en": "approval record", "es": "registro de aprobación"}, {"en": "observation", "es": "observación"}, {"en": "conclusion", "es": "conclusión"}, {"en": "open", "es": "abierto o pendiente"}], "quiz": {"id": "CRR3-A2-06-V1", "prompt": "What is the best Spanish meaning of 'approval' in this audit context?", "options": ["registro de aprobación", "observación", "aprobación", "conclusión"], "answer": 2}, "reading": {"id": "CRR3-A2-06-R1", "text": "The model methodology file has no approval date. Ana has not concluded that approval is missing. She asks for the approval record and keeps the observation open until the team responds.", "question": "Has Ana concluded that approval is missing?", "model": "No. She is waiting for the approval record."}, "listening": {"id": "CRR3-A2-06-L1", "script": "Model owner: What have you observed? Internal auditor: I could not find an approval date in the file. I need to check the approval record. Model owner: Have you reached a final conclusion? Internal auditor: No, the review is still open.", "question": "What does the internal auditor say after: 'Have you reached a final conclusion?'", "model": "No, the review is still open."}, "sentence": {"id": "CRR3-A2-06-T1", "prompt": "Traduce al inglés: No encontramos la fecha de aprobación en el archivo facilitado.", "model": "We could not find the approval date in the file provided."}, "email": {"id": "CRR3-A2-06-W1", "prompt": "Expón el dato observado y pide el registro de aprobación sin afirmar incumplimiento.", "words": "30–60", "model": "Subject: Approval record for model methodology\nHello Emma,\nWe could not find an approval date in the methodology file provided. Could you share the approval record or point us to its location? We will review it before drawing a conclusion.\nKind regards,\nAna", "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "roleplay": {"id": "CRR3-A2-06-S1", "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.", "turns": [{"teacher": "What have you observed?", "model": "I could not find an approval date in the file. I need to check the approval record."}, {"teacher": "Have you reached a final conclusion?", "model": "No, the review is still open."}], "rubric": ["La respuesta comunica la idea principal con orden y sin contradicciones.", "Pasado simple, futuro con will, contraste con but y preguntas sencillas.", "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.", "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."]}, "official": {"title": "ECB guide to internal models, June 2026: Documentation", "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf", "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.", "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."}}]}
+{
+  "units": [
+    {
+      "id": "CRR3-A2-01",
+      "area": "auditoria-crr3",
+      "level": "A2",
+      "order": 1,
+      "title": "Preparar la reunión inicial de auditoría",
+      "scenario": "Organizas la reunión de apertura con desarrollo, validación y negocio.",
+      "minutes": 30,
+      "goal": "Resolver en inglés la situación laboral: organizas la reunión de apertura con desarrollo, validación y negocio.",
+      "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+      "vocabulary": [
+        {
+          "en": "kick-off meeting",
+          "es": "reunión inicial"
+        },
+        {
+          "en": "scope",
+          "es": "alcance"
+        },
+        {
+          "en": "evidence request",
+          "es": "solicitud de evidencias"
+        },
+        {
+          "en": "development team",
+          "es": "equipo de desarrollo"
+        },
+        {
+          "en": "validation team",
+          "es": "equipo de validación"
+        }
+      ],
+      "quiz": {
+        "id": "CRR3-A2-01-V1",
+        "prompt": "What is the best Spanish meaning of 'kick-off meeting' in this audit context?",
+        "options": [
+          "alcance",
+          "reunión inicial",
+          "solicitud de evidencias",
+          "equipo de desarrollo"
+        ],
+        "answer": 1
+      },
+      "reading": {
+        "id": "CRR3-A2-01-R1",
+        "text": "The kick-off meeting is on Thursday. The model development team will explain the PD model. The validation team will describe its independent tests. Internal audit will explain the scope and the evidence request.",
+        "question": "What will the validation team describe?",
+        "model": "It will describe its independent tests."
+      },
+      "listening": {
+        "id": "CRR3-A2-01-L1",
+        "script": "Model owner: What will you discuss at the kick-off meeting? Internal auditor: We will discuss the audit scope and the evidence we need. Model owner: Who will explain the independent tests? Internal auditor: The validation team will explain them.",
+        "question": "What does the internal auditor say after: 'Who will explain the independent tests?'",
+        "model": "The validation team will explain them."
+      },
+      "sentence": {
+        "id": "CRR3-A2-01-T1",
+        "prompt": "Traduce al inglés: El equipo de validación explicará sus pruebas independientes.",
+        "model": "The validation team will explain its independent tests."
+      },
+      "email": {
+        "id": "CRR3-A2-01-W1",
+        "prompt": "Convoca una reunión inicial y enumera dos puntos del orden del día.",
+        "words": "30–60",
+        "model": "Subject: Kick-off meeting for the PD model review\nHello all,\nCould we meet on Thursday at 10:00? We will discuss the audit scope and the initial evidence request. Please let me know if you can attend.\nKind regards,\nAna",
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "roleplay": {
+        "id": "CRR3-A2-01-S1",
+        "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.",
+        "turns": [
+          {
+            "teacher": "What will you discuss at the kick-off meeting?",
+            "model": "We will discuss the audit scope and the evidence we need."
+          },
+          {
+            "teacher": "Who will explain the independent tests?",
+            "model": "The validation team will explain them."
+          }
+        ],
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "official": {
+        "title": "ECB guide to internal models, June 2026: Internal validation",
+        "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf",
+        "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.",
+        "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."
+      },
+      "extraPractice": [
+        {
+          "id": "CRR3-A2-01-P1",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué día es la reunión inicial de auditoría?",
+          "options": [
+            "Monday.",
+            "Tuesday.",
+            "Thursday.",
+            "Friday."
+          ],
+          "answer_index": 2,
+          "explanation": "La lectura indica que el 'kick-off meeting' es el jueves.",
+          "prompt_es": "¿Qué día es la reunión inicial de auditoría?",
+          "prompt_en": "",
+          "explanation_es": "La lectura indica que el 'kick-off meeting' es el jueves.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Thursday."
+        },
+        {
+          "id": "CRR3-A2-01-P2",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Quién explicará las pruebas independientes?",
+          "options": [
+            "The development team.",
+            "The business team.",
+            "The internal audit team.",
+            "The validation team."
+          ],
+          "answer_index": 3,
+          "explanation": "Validación describirá sus pruebas independientes; desarrollo explicará el modelo PD.",
+          "prompt_es": "¿Quién explicará las pruebas independientes?",
+          "prompt_en": "",
+          "explanation_es": "Validación describirá sus pruebas independientes; desarrollo explicará el modelo PD.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The validation team."
+        },
+        {
+          "id": "CRR3-A2-01-P3",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué punto debe presentar auditoría interna en la reunión?",
+          "options": [
+            "The audit scope and the evidence request.",
+            "The final audit conclusion and approval.",
+            "Only the development team's independent tests.",
+            "A list of missing EAD values."
+          ],
+          "answer_index": 0,
+          "explanation": "Auditoría interna explicará el alcance y las evidencias necesarias.",
+          "prompt_es": "¿Qué punto debe presentar auditoría interna en la reunión?",
+          "prompt_en": "",
+          "explanation_es": "Auditoría interna explicará el alcance y las evidencias necesarias.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The audit scope and the evidence request."
+        },
+        {
+          "id": "CRR3-A2-01-P4",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The kick-off __ is on Thursday.",
+          "accepted_answers": [
+            "meeting"
+          ],
+          "hint": "reunión",
+          "explanation": "'Kick-off meeting' es la reunión inicial.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "reunión",
+          "explanation_es": "'Kick-off meeting' es la reunión inicial.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The kick-off meeting is on Thursday."
+        },
+        {
+          "id": "CRR3-A2-01-P5",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The development team will __ the PD model.",
+          "accepted_answers": [
+            "explain"
+          ],
+          "hint": "explicar",
+          "explanation": "Desarrollo explicará el modelo PD.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "explicar",
+          "explanation_es": "Desarrollo explicará el modelo PD.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The development team will explain the PD model."
+        },
+        {
+          "id": "CRR3-A2-01-P6",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The validation team will describe its independent __.",
+          "accepted_answers": [
+            "tests"
+          ],
+          "hint": "pruebas",
+          "explanation": "Validación hablará de sus pruebas independientes.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "pruebas",
+          "explanation_es": "Validación hablará de sus pruebas independientes.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The validation team will describe its independent tests."
+        },
+        {
+          "id": "CRR3-A2-01-P7",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena el punto de auditoría interna.",
+          "chunks": [
+            "the audit",
+            "We",
+            "scope.",
+            "will discuss"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "We will discuss the audit scope.",
+          "explanation": "'Will discuss' introduce el tema de la reunión.",
+          "prompt_es": "Ordena el punto de auditoría interna.",
+          "prompt_en": "",
+          "explanation_es": "'Will discuss' introduce el tema de la reunión.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "We will discuss the audit scope."
+        },
+        {
+          "id": "CRR3-A2-01-P8",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena quién presenta la solicitud de evidencias.",
+          "chunks": [
+            "the evidence",
+            "Internal audit",
+            "request.",
+            "will explain"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "Internal audit will explain the evidence request.",
+          "explanation": "El sujeto es 'Internal audit'; después va la acción y su objeto.",
+          "prompt_es": "Ordena quién presenta la solicitud de evidencias.",
+          "prompt_en": "",
+          "explanation_es": "El sujeto es 'Internal audit'; después va la acción y su objeto.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Internal audit will explain the evidence request."
+        },
+        {
+          "id": "CRR3-A2-01-P9",
+          "type": "open_situation",
+          "counts_toward_70_percent": false,
+          "optional": true,
+          "tutor_feedback_optional": true,
+          "prompt": "Envía un mensaje breve para la reunión del jueves: menciona a desarrollo, validación y negocio, y explica qué tratará auditoría interna.",
+          "hint": "Usa 'kick-off meeting', 'scope' y 'evidence request'.",
+          "model_answer_en": "The kick-off meeting is on Thursday with the development, validation and business teams. Internal audit will explain the scope and the evidence request.",
+          "prompt_es": "Envía un mensaje breve para la reunión del jueves: menciona a desarrollo, validación y negocio, y explica qué tratará auditoría interna.",
+          "prompt_en": "Usa 'kick-off meeting', 'scope' y 'evidence request'.",
+          "explanation_es": "",
+          "bonus_reinforcement": false
+        }
+      ]
+    },
+    {
+      "id": "CRR3-A2-02",
+      "area": "auditoria-crr3",
+      "level": "A2",
+      "order": 2,
+      "title": "Seguir una solicitud de evidencias",
+      "scenario": "La extracción de datos llegó, pero aún no has recibido el diccionario de variables.",
+      "minutes": 30,
+      "goal": "Resolver en inglés la situación laboral: la extracción de datos llegó, pero aún no has recibido el diccionario de variables.",
+      "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+      "vocabulary": [
+        {
+          "en": "loan extract",
+          "es": "extracción de préstamos"
+        },
+        {
+          "en": "data dictionary",
+          "es": "diccionario de datos"
+        },
+        {
+          "en": "field",
+          "es": "campo"
+        },
+        {
+          "en": "account ID",
+          "es": "identificador de cuenta"
+        },
+        {
+          "en": "pending",
+          "es": "pendiente"
+        }
+      ],
+      "quiz": {
+        "id": "CRR3-A2-02-V1",
+        "prompt": "What is the best Spanish meaning of 'loan extract' in this audit context?",
+        "options": [
+          "diccionario de datos",
+          "campo",
+          "extracción de préstamos",
+          "identificador de cuenta"
+        ],
+        "answer": 2
+      },
+      "reading": {
+        "id": "CRR3-A2-02-R1",
+        "text": "On Monday, the data owner sent the loan extract. The extract contains account IDs and dates. The data dictionary has not arrived, so the audit team cannot confirm the meaning of two fields.",
+        "question": "Why can the audit team not confirm two fields?",
+        "model": "Because the data dictionary has not arrived."
+      },
+      "listening": {
+        "id": "CRR3-A2-02-L1",
+        "script": "Model owner: What have you received, and what is pending? Internal auditor: We have received the loan extract, but the data dictionary is still pending. Model owner: Why do you need the dictionary? Internal auditor: We need it to understand two fields.",
+        "question": "What does the internal auditor say after: 'Why do you need the dictionary?'",
+        "model": "We need it to understand two fields."
+      },
+      "sentence": {
+        "id": "CRR3-A2-02-T1",
+        "prompt": "Traduce al inglés: Recibimos la extracción el lunes, pero el diccionario sigue pendiente.",
+        "model": "We received the extract on Monday, but the dictionary is still pending."
+      },
+      "email": {
+        "id": "CRR3-A2-02-W1",
+        "prompt": "Agradece la extracción y recuerda amablemente el documento pendiente.",
+        "words": "30–60",
+        "model": "Subject: Data dictionary for the loan extract\nHello Emma,\nThank you for sending the loan extract on Monday. We have received it. Could you also send the data dictionary? We need it to confirm the meaning of two fields.\nKind regards,\nAna",
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "roleplay": {
+        "id": "CRR3-A2-02-S1",
+        "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.",
+        "turns": [
+          {
+            "teacher": "What have you received, and what is pending?",
+            "model": "We have received the loan extract, but the data dictionary is still pending."
+          },
+          {
+            "teacher": "Why do you need the dictionary?",
+            "model": "We need it to understand two fields."
+          }
+        ],
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "official": {
+        "title": "ECB guide to internal models, June 2026: Data governance",
+        "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf",
+        "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.",
+        "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."
+      },
+      "extraPractice": [
+        {
+          "id": "CRR3-A2-02-P1",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué evidencia llegó el lunes?",
+          "options": [
+            "The data dictionary.",
+            "The validation report.",
+            "The approval record.",
+            "The loan extract."
+          ],
+          "answer_index": 3,
+          "explanation": "El responsable de datos envió la extracción de préstamos el lunes.",
+          "prompt_es": "¿Qué evidencia llegó el lunes?",
+          "prompt_en": "",
+          "explanation_es": "El responsable de datos envió la extracción de préstamos el lunes.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The loan extract."
+        },
+        {
+          "id": "CRR3-A2-02-P2",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué contiene la extracción recibida?",
+          "options": [
+            "Account IDs and dates.",
+            "Only the data dictionary.",
+            "The model approval date.",
+            "A list of audit conclusions."
+          ],
+          "answer_index": 0,
+          "explanation": "La lectura menciona identificadores de cuenta y fechas.",
+          "prompt_es": "¿Qué contiene la extracción recibida?",
+          "prompt_en": "",
+          "explanation_es": "La lectura menciona identificadores de cuenta y fechas.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Account IDs and dates."
+        },
+        {
+          "id": "CRR3-A2-02-P3",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Por qué conviene pedir el diccionario de datos?",
+          "options": [
+            "To prove that all account IDs are wrong.",
+            "To understand the meaning of two fields.",
+            "To replace the loan extract already received.",
+            "To approve the model without checking the fields."
+          ],
+          "answer_index": 1,
+          "explanation": "Sin el diccionario aún no se puede confirmar qué significan dos campos.",
+          "prompt_es": "¿Por qué conviene pedir el diccionario de datos?",
+          "prompt_en": "",
+          "explanation_es": "Sin el diccionario aún no se puede confirmar qué significan dos campos.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "To understand the meaning of two fields."
+        },
+        {
+          "id": "CRR3-A2-02-P4",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The data owner __ the loan extract on Monday.",
+          "accepted_answers": [
+            "sent"
+          ],
+          "hint": "envió",
+          "explanation": "'Sent' es el pasado simple de 'send'.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "envió",
+          "explanation_es": "'Sent' es el pasado simple de 'send'.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The data owner sent the loan extract on Monday."
+        },
+        {
+          "id": "CRR3-A2-02-P5",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "We have __ the loan extract.",
+          "accepted_answers": [
+            "received"
+          ],
+          "hint": "recibido",
+          "explanation": "'Have received' confirma que la extracción ya llegó.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "recibido",
+          "explanation_es": "'Have received' confirma que la extracción ya llegó.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "We have received the loan extract."
+        },
+        {
+          "id": "CRR3-A2-02-P6",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The data dictionary is still __.",
+          "accepted_answers": [
+            "pending"
+          ],
+          "hint": "pendiente",
+          "explanation": "'Still pending' indica que aún falta recibirlo.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "pendiente",
+          "explanation_es": "'Still pending' indica que aún falta recibirlo.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The data dictionary is still pending."
+        },
+        {
+          "id": "CRR3-A2-02-P7",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena la confirmación de recepción.",
+          "chunks": [
+            "the loan",
+            "We",
+            "extract.",
+            "have received"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "We have received the loan extract.",
+          "explanation": "'Have received' indica una recepción ya completada.",
+          "prompt_es": "Ordena la confirmación de recepción.",
+          "prompt_en": "",
+          "explanation_es": "'Have received' indica una recepción ya completada.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "We have received the loan extract."
+        },
+        {
+          "id": "CRR3-A2-02-P8",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena la petición pendiente.",
+          "chunks": [
+            "the data dictionary,",
+            "Could you",
+            "please?",
+            "send"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "Could you send the data dictionary, please?",
+          "explanation": "'Could you ... please?' mantiene la petición profesional y cortés.",
+          "prompt_es": "Ordena la petición pendiente.",
+          "prompt_en": "",
+          "explanation_es": "'Could you ... please?' mantiene la petición profesional y cortés.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Could you send the data dictionary, please?"
+        },
+        {
+          "id": "CRR3-A2-02-P9",
+          "type": "open_situation",
+          "counts_toward_70_percent": false,
+          "optional": true,
+          "tutor_feedback_optional": true,
+          "prompt": "Escribe un seguimiento breve: confirma la extracción recibida y pide el diccionario para entender dos campos.",
+          "hint": "Usa 'received on Monday', 'still pending' y 'before'.",
+          "model_answer_en": "We received the loan extract on Monday, but the data dictionary is still pending. Could you send it before we check the meaning of the two fields, please?",
+          "prompt_es": "Escribe un seguimiento breve: confirma la extracción recibida y pide el diccionario para entender dos campos.",
+          "prompt_en": "Usa 'received on Monday', 'still pending' y 'before'.",
+          "explanation_es": "",
+          "bonus_reinforcement": false
+        }
+      ]
+    },
+    {
+      "id": "CRR3-A2-03",
+      "area": "auditoria-crr3",
+      "level": "A2",
+      "order": 3,
+      "title": "Explicar una hipótesis de datos del modelo PD",
+      "scenario": "Durante una revisión de PD, detectas que el equipo excluyó registros sin fecha.",
+      "minutes": 30,
+      "goal": "Resolver en inglés la situación laboral: durante una revisión de PD, detectas que el equipo excluyó registros sin fecha.",
+      "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+      "vocabulary": [
+        {
+          "en": "exclude",
+          "es": "excluir"
+        },
+        {
+          "en": "record",
+          "es": "registro"
+        },
+        {
+          "en": "default date",
+          "es": "fecha de incumplimiento"
+        },
+        {
+          "en": "sample",
+          "es": "muestra"
+        },
+        {
+          "en": "incomplete",
+          "es": "incompleto"
+        }
+      ],
+      "quiz": {
+        "id": "CRR3-A2-03-V1",
+        "prompt": "What is the best Spanish meaning of 'exclude' in this audit context?",
+        "options": [
+          "registro",
+          "fecha de incumplimiento",
+          "muestra",
+          "excluir"
+        ],
+        "answer": 3
+      },
+      "reading": {
+        "id": "CRR3-A2-03-R1",
+        "text": "The PD development team excluded records without a default date. The team assumed that these records were incomplete. Ana asks how many records were removed and whether the exclusion changed the sample.",
+        "question": "Why were some records excluded?",
+        "model": "They had no default date and were treated as incomplete."
+      },
+      "listening": {
+        "id": "CRR3-A2-03-L1",
+        "script": "Model owner: What assumption did the team make? Internal auditor: The team assumed that records without a default date were incomplete. Model owner: What number would you ask for? Internal auditor: I would ask for the number of excluded records.",
+        "question": "What does the internal auditor say after: 'What number would you ask for?'",
+        "model": "I would ask for the number of excluded records."
+      },
+      "sentence": {
+        "id": "CRR3-A2-03-T1",
+        "prompt": "Traduce al inglés: ¿Cuántos registros se excluyeron de la muestra?",
+        "model": "How many records were excluded from the sample?"
+      },
+      "email": {
+        "id": "CRR3-A2-03-W1",
+        "prompt": "Pregunta cuántos registros se excluyeron y qué efecto tuvo en la muestra.",
+        "words": "30–60",
+        "model": "Subject: Records excluded from the PD sample\nHello Emma,\nI understand that records without a default date were excluded. How many records were removed? Did the exclusion change the development sample?\nKind regards,\nAna",
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "roleplay": {
+        "id": "CRR3-A2-03-S1",
+        "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.",
+        "turns": [
+          {
+            "teacher": "What assumption did the team make?",
+            "model": "The team assumed that records without a default date were incomplete."
+          },
+          {
+            "teacher": "What number would you ask for?",
+            "model": "I would ask for the number of excluded records."
+          }
+        ],
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "official": {
+        "title": "ECB guide to internal models, June 2026: Data governance",
+        "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf",
+        "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.",
+        "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."
+      },
+      "extraPractice": [
+        {
+          "id": "CRR3-A2-03-P1",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué registros excluyó el equipo de desarrollo PD?",
+          "options": [
+            "Records without a default date.",
+            "All customer records.",
+            "Records with an account ID.",
+            "Only records from the validation team."
+          ],
+          "answer_index": 0,
+          "explanation": "El equipo excluyó los registros sin fecha de impago.",
+          "prompt_es": "¿Qué registros excluyó el equipo de desarrollo PD?",
+          "prompt_en": "",
+          "explanation_es": "El equipo excluyó los registros sin fecha de impago.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Records without a default date."
+        },
+        {
+          "id": "CRR3-A2-03-P2",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué supuso el equipo sobre esos registros?",
+          "options": [
+            "That they were all valid defaults.",
+            "That they were incomplete.",
+            "That they had no customer data at all.",
+            "That they did not affect the sample."
+          ],
+          "answer_index": 1,
+          "explanation": "La incompletitud es una hipótesis del equipo, no una conclusión sobre el efecto en la muestra.",
+          "prompt_es": "¿Qué supuso el equipo sobre esos registros?",
+          "prompt_en": "",
+          "explanation_es": "La incompletitud es una hipótesis del equipo, no una conclusión sobre el efecto en la muestra.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "That they were incomplete."
+        },
+        {
+          "id": "CRR3-A2-03-P3",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué pregunta ayuda a evaluar la exclusión sin adelantar una conclusión?",
+          "options": [
+            "Why did you delete every customer from the model?",
+            "Can we assume the sample did not change?",
+            "How many records were excluded, and did this change the sample?",
+            "Did CRR3 require this exact exclusion?"
+          ],
+          "answer_index": 2,
+          "explanation": "Ana necesita la cantidad excluida y saber si cambió la muestra; la lectura no da esas respuestas.",
+          "prompt_es": "¿Qué pregunta ayuda a evaluar la exclusión sin adelantar una conclusión?",
+          "prompt_en": "",
+          "explanation_es": "Ana necesita la cantidad excluida y saber si cambió la muestra; la lectura no da esas respuestas.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "How many records were excluded, and did this change the sample?"
+        },
+        {
+          "id": "CRR3-A2-03-P4",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The team __ records without a default date.",
+          "accepted_answers": [
+            "excluded"
+          ],
+          "hint": "excluyó",
+          "explanation": "'Excluded' es el pasado simple de 'exclude'.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "excluyó",
+          "explanation_es": "'Excluded' es el pasado simple de 'exclude'.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The team excluded records without a default date."
+        },
+        {
+          "id": "CRR3-A2-03-P5",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The team assumed these records were __.",
+          "accepted_answers": [
+            "incomplete"
+          ],
+          "hint": "incompletos",
+          "explanation": "La hipótesis del equipo es que los registros estaban incompletos.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "incompletos",
+          "explanation_es": "La hipótesis del equipo es que los registros estaban incompletos.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The team assumed these records were incomplete."
+        },
+        {
+          "id": "CRR3-A2-03-P6",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "Did the exclusion change the __?",
+          "accepted_answers": [
+            "sample"
+          ],
+          "hint": "muestra",
+          "explanation": "'Sample' es la muestra que podría verse afectada.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "muestra",
+          "explanation_es": "'Sample' es la muestra que podría verse afectada.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Did the exclusion change the sample?"
+        },
+        {
+          "id": "CRR3-A2-03-P7",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena lo que hizo el equipo.",
+          "chunks": [
+            "records without",
+            "The team",
+            "a default date.",
+            "excluded"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "The team excluded records without a default date.",
+          "explanation": "Sujeto + pasado simple + registros excluidos.",
+          "prompt_es": "Ordena lo que hizo el equipo.",
+          "prompt_en": "",
+          "explanation_es": "Sujeto + pasado simple + registros excluidos.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The team excluded records without a default date."
+        },
+        {
+          "id": "CRR3-A2-03-P8",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena una pregunta de seguimiento.",
+          "chunks": [
+            "were",
+            "How many",
+            "excluded?",
+            "records"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "How many records were excluded?",
+          "explanation": "La pregunta pide una cantidad que todavía no figura en la lectura.",
+          "prompt_es": "Ordena una pregunta de seguimiento.",
+          "prompt_en": "",
+          "explanation_es": "La pregunta pide una cantidad que todavía no figura en la lectura.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "How many records were excluded?"
+        },
+        {
+          "id": "CRR3-A2-03-P9",
+          "type": "open_situation",
+          "counts_toward_70_percent": false,
+          "optional": true,
+          "tutor_feedback_optional": true,
+          "prompt": "En una reunión, explica la exclusión y pide la cantidad de registros y el efecto sobre la muestra.",
+          "hint": "Menciona la hipótesis de datos incompletos y pregunta por la cantidad y la muestra.",
+          "model_answer_en": "The team excluded records without a default date because they assumed the records were incomplete. How many records were excluded? Did this change the sample?",
+          "prompt_es": "En una reunión, explica la exclusión y pide la cantidad de registros y el efecto sobre la muestra.",
+          "prompt_en": "Menciona la hipótesis de datos incompletos y pregunta por la cantidad y la muestra.",
+          "explanation_es": "",
+          "bonus_reinforcement": false
+        }
+      ]
+    },
+    {
+      "id": "CRR3-A2-04",
+      "area": "auditoria-crr3",
+      "level": "A2",
+      "order": 4,
+      "title": "Preguntar por la recuperación y la LGD",
+      "scenario": "Una tabla de LGD muestra recuperaciones, pero no se indica el periodo cubierto.",
+      "minutes": 30,
+      "goal": "Resolver en inglés la situación laboral: una tabla de LGD muestra recuperaciones, pero no se indica el periodo cubierto.",
+      "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+      "vocabulary": [
+        {
+          "en": "recovery",
+          "es": "recuperación"
+        },
+        {
+          "en": "observation period",
+          "es": "periodo de observación"
+        },
+        {
+          "en": "start date",
+          "es": "fecha de inicio"
+        },
+        {
+          "en": "end date",
+          "es": "fecha de fin"
+        },
+        {
+          "en": "case",
+          "es": "caso"
+        }
+      ],
+      "quiz": {
+        "id": "CRR3-A2-04-V1",
+        "prompt": "What is the best Spanish meaning of 'recovery' in this audit context?",
+        "options": [
+          "recuperación",
+          "periodo de observación",
+          "fecha de inicio",
+          "fecha de fin"
+        ],
+        "answer": 0
+      },
+      "reading": {
+        "id": "CRR3-A2-04-R1",
+        "text": "The LGD file includes recoveries from several years. The model owner says that all completed cases are included. Ana cannot see the start and end dates of the observation period.",
+        "question": "Which dates can Ana not see?",
+        "model": "She cannot see the start and end dates of the observation period."
+      },
+      "listening": {
+        "id": "CRR3-A2-04-L1",
+        "script": "Model owner: What is unclear in the LGD file? Internal auditor: The observation period is unclear. I cannot see its start and end dates. Model owner: What does the file include? Internal auditor: It includes recoveries from several years.",
+        "question": "What does the internal auditor say after: 'What does the file include?'",
+        "model": "It includes recoveries from several years."
+      },
+      "sentence": {
+        "id": "CRR3-A2-04-T1",
+        "prompt": "Traduce al inglés: Necesitamos confirmar el periodo de observación de las recuperaciones.",
+        "model": "We need to confirm the observation period for the recoveries."
+      },
+      "email": {
+        "id": "CRR3-A2-04-W1",
+        "prompt": "Solicita las fechas de inicio y fin del periodo de observación.",
+        "words": "30–60",
+        "model": "Subject: Observation period for LGD recoveries\nHello Emma,\nCould you confirm the start and end dates of the observation period in the LGD file? We need this information to understand the recoveries included.\nKind regards,\nAna",
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "roleplay": {
+        "id": "CRR3-A2-04-S1",
+        "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.",
+        "turns": [
+          {
+            "teacher": "What is unclear in the LGD file?",
+            "model": "The observation period is unclear. I cannot see its start and end dates."
+          },
+          {
+            "teacher": "What does the file include?",
+            "model": "It includes recoveries from several years."
+          }
+        ],
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "official": {
+        "title": "ECB guide to internal models, June 2026: Credit risk",
+        "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf",
+        "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.",
+        "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."
+      },
+      "extraPractice": [
+        {
+          "id": "CRR3-A2-04-P1",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué dato temporal no aparece en el archivo LGD?",
+          "options": [
+            "The date of each completed case only.",
+            "The start and end dates of the observation period.",
+            "The date of the kick-off meeting.",
+            "The date of model approval."
+          ],
+          "answer_index": 1,
+          "explanation": "Ana no ve el inicio ni el final del periodo de observación.",
+          "prompt_es": "¿Qué dato temporal no aparece en el archivo LGD?",
+          "prompt_en": "",
+          "explanation_es": "Ana no ve el inicio ni el final del periodo de observación.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The start and end dates of the observation period."
+        },
+        {
+          "id": "CRR3-A2-04-P2",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "Según la responsable, ¿qué casos están incluidos?",
+          "options": [
+            "No completed cases.",
+            "Only cases from the current week.",
+            "All completed cases.",
+            "Only cases without recoveries."
+          ],
+          "answer_index": 2,
+          "explanation": "La responsable afirma que se incluyen todos los casos completados.",
+          "prompt_es": "Según la responsable, ¿qué casos están incluidos?",
+          "prompt_en": "",
+          "explanation_es": "La responsable afirma que se incluyen todos los casos completados.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "All completed cases."
+        },
+        {
+          "id": "CRR3-A2-04-P3",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué petición aclara el alcance temporal sin cuestionar casos no revisados?",
+          "options": [
+            "Could you confirm that every recovery is wrong?",
+            "Could you remove all completed cases?",
+            "Could you approve the LGD model today?",
+            "Could you confirm the start and end dates of the observation period?"
+          ],
+          "answer_index": 3,
+          "explanation": "La duda documentada son las fechas del periodo, no la calidad de cada recuperación.",
+          "prompt_es": "¿Qué petición aclara el alcance temporal sin cuestionar casos no revisados?",
+          "prompt_en": "",
+          "explanation_es": "La duda documentada son las fechas del periodo, no la calidad de cada recuperación.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Could you confirm the start and end dates of the observation period?"
+        },
+        {
+          "id": "CRR3-A2-04-P4",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The LGD file __ recoveries from several years.",
+          "accepted_answers": [
+            "includes"
+          ],
+          "hint": "incluye",
+          "explanation": "'Includes' describe el contenido del archivo.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "incluye",
+          "explanation_es": "'Includes' describe el contenido del archivo.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The LGD file includes recoveries from several years."
+        },
+        {
+          "id": "CRR3-A2-04-P5",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "I cannot see the __ date of the observation period.",
+          "accepted_answers": [
+            "start"
+          ],
+          "hint": "inicio",
+          "explanation": "'Start date' es la fecha inicial.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "inicio",
+          "explanation_es": "'Start date' es la fecha inicial.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "I cannot see the start date of the observation period."
+        },
+        {
+          "id": "CRR3-A2-04-P6",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "Could you confirm the __ date too?",
+          "accepted_answers": [
+            "end"
+          ],
+          "hint": "final",
+          "explanation": "'End date' completa el límite del periodo de observación.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "final",
+          "explanation_es": "'End date' completa el límite del periodo de observación.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Could you confirm the end date too?"
+        },
+        {
+          "id": "CRR3-A2-04-P7",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena el dato que falta.",
+          "chunks": [
+            "the start and end dates",
+            "I",
+            "of the observation period.",
+            "cannot see"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "I cannot see the start and end dates of the observation period.",
+          "explanation": "La frase identifica exactamente las fechas ausentes.",
+          "prompt_es": "Ordena el dato que falta.",
+          "prompt_en": "",
+          "explanation_es": "La frase identifica exactamente las fechas ausentes.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "I cannot see the start and end dates of the observation period."
+        },
+        {
+          "id": "CRR3-A2-04-P8",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena la petición cortés.",
+          "chunks": [
+            "the observation period,",
+            "Could you",
+            "please?",
+            "confirm"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "Could you confirm the observation period, please?",
+          "explanation": "La pregunta solicita aclaración sin presumir un error en la LGD.",
+          "prompt_es": "Ordena la petición cortés.",
+          "prompt_en": "",
+          "explanation_es": "La pregunta solicita aclaración sin presumir un error en la LGD.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Could you confirm the observation period, please?"
+        },
+        {
+          "id": "CRR3-A2-04-P9",
+          "type": "open_situation",
+          "counts_toward_70_percent": false,
+          "optional": true,
+          "tutor_feedback_optional": true,
+          "prompt": "Escribe al responsable del modelo: indica qué viste en el archivo y pide el inicio y final del periodo.",
+          "hint": "Usa 'recoveries', 'observation period', 'start date' y 'end date'.",
+          "model_answer_en": "I have checked the LGD file, and it includes recoveries from several years. Could you confirm the start and end dates of the observation period, please?",
+          "prompt_es": "Escribe al responsable del modelo: indica qué viste en el archivo y pide el inicio y final del periodo.",
+          "prompt_en": "Usa 'recoveries', 'observation period', 'start date' y 'end date'.",
+          "explanation_es": "",
+          "bonus_reinforcement": false
+        }
+      ]
+    },
+    {
+      "id": "CRR3-A2-05",
+      "area": "auditoria-crr3",
+      "level": "A2",
+      "order": 5,
+      "title": "Diferenciar requisito, práctica y evidencia",
+      "scenario": "Al leer un resumen de CRR3, separas lo que exige la norma de lo que hace el banco.",
+      "minutes": 30,
+      "goal": "Resolver en inglés la situación laboral: al leer un resumen de CRR3, separas lo que exige la norma de lo que hace el banco.",
+      "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+      "vocabulary": [
+        {
+          "en": "requirement",
+          "es": "requisito"
+        },
+        {
+          "en": "practice",
+          "es": "práctica"
+        },
+        {
+          "en": "evidence",
+          "es": "evidencia"
+        },
+        {
+          "en": "policy",
+          "es": "política interna"
+        },
+        {
+          "en": "control",
+          "es": "control"
+        }
+      ],
+      "quiz": {
+        "id": "CRR3-A2-05-V1",
+        "prompt": "What is the best Spanish meaning of 'requirement' in this audit context?",
+        "options": [
+          "práctica",
+          "requisito",
+          "evidencia",
+          "política interna"
+        ],
+        "answer": 1
+      },
+      "reading": {
+        "id": "CRR3-A2-05-R1",
+        "text": "A requirement is a rule in the regulation. A bank practice is the way the bank works. Evidence is the information that helps the auditor check that practice. A policy alone does not show that every control worked.",
+        "question": "Does a policy alone show that every control worked?",
+        "model": "No. The auditor also needs evidence of how the control operated."
+      },
+      "listening": {
+        "id": "CRR3-A2-05-L1",
+        "script": "Model owner: What is the difference between a policy and evidence? Internal auditor: A policy describes a process. Evidence shows what happened in practice. Model owner: What example could you request? Internal auditor: I could request a recent control record.",
+        "question": "What does the internal auditor say after: 'What example could you request?'",
+        "model": "I could request a recent control record."
+      },
+      "sentence": {
+        "id": "CRR3-A2-05-T1",
+        "prompt": "Traduce al inglés: La política describe el proceso, pero necesitamos evidencia de su ejecución.",
+        "model": "The policy describes the process, but we need evidence that it operated."
+      },
+      "email": {
+        "id": "CRR3-A2-05-W1",
+        "prompt": "Pide un ejemplo de ejecución del control, además de la política.",
+        "words": "30–60",
+        "model": "Subject: Evidence for the model control\nHello Emma,\nThank you for the policy. Could you also share one recent example showing how the control operated? This will help us understand the practice.\nKind regards,\nAna",
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "roleplay": {
+        "id": "CRR3-A2-05-S1",
+        "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.",
+        "turns": [
+          {
+            "teacher": "What is the difference between a policy and evidence?",
+            "model": "A policy describes a process. Evidence shows what happened in practice."
+          },
+          {
+            "teacher": "What example could you request?",
+            "model": "I could request a recent control record."
+          }
+        ],
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "official": {
+        "title": "ECB guide to internal models, June 2026: Internal audit",
+        "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf",
+        "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.",
+        "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."
+      },
+      "extraPractice": [
+        {
+          "id": "CRR3-A2-05-P1",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "En esta unidad, ¿qué es un 'requirement'?",
+          "options": [
+            "Any habit of the bank.",
+            "A control record.",
+            "A rule in the regulation.",
+            "A model test result."
+          ],
+          "answer_index": 2,
+          "explanation": "La lectura define 'requirement' como una regla de la norma.",
+          "prompt_es": "En esta unidad, ¿qué es un 'requirement'?",
+          "prompt_en": "",
+          "explanation_es": "La lectura define 'requirement' como una regla de la norma.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "A rule in the regulation."
+        },
+        {
+          "id": "CRR3-A2-05-P2",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué describe una política del banco?",
+          "options": [
+            "Proof that every control worked.",
+            "The exact wording of CRR3 in all cases.",
+            "A recent control record.",
+            "A process the bank says it follows."
+          ],
+          "answer_index": 3,
+          "explanation": "La política describe un proceso; por sí sola no prueba su funcionamiento.",
+          "prompt_es": "¿Qué describe una política del banco?",
+          "prompt_en": "",
+          "explanation_es": "La política describe un proceso; por sí sola no prueba su funcionamiento.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "A process the bank says it follows."
+        },
+        {
+          "id": "CRR3-A2-05-P3",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué ejemplo de evidencia pide la auditora en la escucha?",
+          "options": [
+            "A recent control record.",
+            "Only the bank's policy title.",
+            "A list of model assumptions.",
+            "The kick-off meeting agenda."
+          ],
+          "answer_index": 0,
+          "explanation": "Un registro reciente del control muestra qué ocurrió en la práctica.",
+          "prompt_es": "¿Qué ejemplo de evidencia pide la auditora en la escucha?",
+          "prompt_en": "",
+          "explanation_es": "Un registro reciente del control muestra qué ocurrió en la práctica.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "A recent control record."
+        },
+        {
+          "id": "CRR3-A2-05-P4",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "A __ is a rule in the regulation.",
+          "accepted_answers": [
+            "requirement"
+          ],
+          "hint": "requisito",
+          "explanation": "'Requirement' corresponde a un requisito normativo.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "requisito",
+          "explanation_es": "'Requirement' corresponde a un requisito normativo.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "A requirement is a rule in the regulation."
+        },
+        {
+          "id": "CRR3-A2-05-P5",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "A bank __ is the way the bank works.",
+          "accepted_answers": [
+            "practice"
+          ],
+          "hint": "práctica",
+          "explanation": "La práctica del banco no se confunde con el texto de la norma.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "práctica",
+          "explanation_es": "La práctica del banco no se confunde con el texto de la norma.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "A bank practice is the way the bank works."
+        },
+        {
+          "id": "CRR3-A2-05-P6",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "A policy alone does not show that every __ worked.",
+          "accepted_answers": [
+            "control"
+          ],
+          "hint": "control",
+          "explanation": "Una política no demuestra por sí sola que cada control funcionó.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "control",
+          "explanation_es": "Una política no demuestra por sí sola que cada control funcionó.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "A policy alone does not show that every control worked."
+        },
+        {
+          "id": "CRR3-A2-05-P7",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena qué describe una política.",
+          "chunks": [
+            "a",
+            "A policy",
+            "process.",
+            "describes"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "A policy describes a process.",
+          "explanation": "La frase indica qué informa la política, sin tratarla como prueba completa.",
+          "prompt_es": "Ordena qué describe una política.",
+          "prompt_en": "",
+          "explanation_es": "La frase indica qué informa la política, sin tratarla como prueba completa.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "A policy describes a process."
+        },
+        {
+          "id": "CRR3-A2-05-P8",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena qué muestra la evidencia.",
+          "chunks": [
+            "what happened",
+            "Evidence",
+            "in practice.",
+            "shows"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "Evidence shows what happened in practice.",
+          "explanation": "'Evidence' ayuda a comprobar lo que ocurrió realmente.",
+          "prompt_es": "Ordena qué muestra la evidencia.",
+          "prompt_en": "",
+          "explanation_es": "'Evidence' ayuda a comprobar lo que ocurrió realmente.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "Evidence shows what happened in practice."
+        },
+        {
+          "id": "CRR3-A2-05-P9",
+          "type": "open_situation",
+          "counts_toward_70_percent": false,
+          "optional": true,
+          "tutor_feedback_optional": true,
+          "prompt": "Explica brevemente la diferencia entre requisito y práctica y pide una prueba de un control.",
+          "hint": "Usa 'requirement', 'bank practice' y 'recent control record'.",
+          "model_answer_en": "A requirement is a rule in the regulation. The bank policy describes its practice, but it does not show that every control worked. Could you send a recent control record as evidence?",
+          "prompt_es": "Explica brevemente la diferencia entre requisito y práctica y pide una prueba de un control.",
+          "prompt_en": "Usa 'requirement', 'bank practice' y 'recent control record'.",
+          "explanation_es": "",
+          "bonus_reinforcement": false
+        }
+      ]
+    },
+    {
+      "id": "CRR3-A2-06",
+      "area": "auditoria-crr3",
+      "level": "A2",
+      "order": 6,
+      "title": "Comunicar una observación sin exagerar",
+      "scenario": "Has visto un documento sin firma y necesitas verificar si se aprobó.",
+      "minutes": 30,
+      "goal": "Resolver en inglés la situación laboral: has visto un documento sin firma y necesitas verificar si se aprobó.",
+      "focus": "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+      "vocabulary": [
+        {
+          "en": "approval",
+          "es": "aprobación"
+        },
+        {
+          "en": "approval record",
+          "es": "registro de aprobación"
+        },
+        {
+          "en": "observation",
+          "es": "observación"
+        },
+        {
+          "en": "conclusion",
+          "es": "conclusión"
+        },
+        {
+          "en": "open",
+          "es": "abierto o pendiente"
+        }
+      ],
+      "quiz": {
+        "id": "CRR3-A2-06-V1",
+        "prompt": "What is the best Spanish meaning of 'approval' in this audit context?",
+        "options": [
+          "registro de aprobación",
+          "observación",
+          "aprobación",
+          "conclusión"
+        ],
+        "answer": 2
+      },
+      "reading": {
+        "id": "CRR3-A2-06-R1",
+        "text": "The model methodology file has no approval date. Ana has not concluded that approval is missing. She asks for the approval record and keeps the observation open until the team responds.",
+        "question": "Has Ana concluded that approval is missing?",
+        "model": "No. She is waiting for the approval record."
+      },
+      "listening": {
+        "id": "CRR3-A2-06-L1",
+        "script": "Model owner: What have you observed? Internal auditor: I could not find an approval date in the file. I need to check the approval record. Model owner: Have you reached a final conclusion? Internal auditor: No, the review is still open.",
+        "question": "What does the internal auditor say after: 'Have you reached a final conclusion?'",
+        "model": "No, the review is still open."
+      },
+      "sentence": {
+        "id": "CRR3-A2-06-T1",
+        "prompt": "Traduce al inglés: No encontramos la fecha de aprobación en el archivo facilitado.",
+        "model": "We could not find the approval date in the file provided."
+      },
+      "email": {
+        "id": "CRR3-A2-06-W1",
+        "prompt": "Expón el dato observado y pide el registro de aprobación sin afirmar incumplimiento.",
+        "words": "30–60",
+        "model": "Subject: Approval record for model methodology\nHello Emma,\nWe could not find an approval date in the methodology file provided. Could you share the approval record or point us to its location? We will review it before drawing a conclusion.\nKind regards,\nAna",
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "roleplay": {
+        "id": "CRR3-A2-06-S1",
+        "prompt": "Responde en inglés como si estuvieras en la reunión. Puedes escribir o grabar la respuesta.",
+        "turns": [
+          {
+            "teacher": "What have you observed?",
+            "model": "I could not find an approval date in the file. I need to check the approval record."
+          },
+          {
+            "teacher": "Have you reached a final conclusion?",
+            "model": "No, the review is still open."
+          }
+        ],
+        "rubric": [
+          "La respuesta comunica la idea principal con orden y sin contradicciones.",
+          "Pasado simple, futuro con will, contraste con but y preguntas sencillas.",
+          "Los términos de riesgo se usan correctamente; no se presenta una hipótesis como hecho comprobado.",
+          "Distingue observación, evidencia pendiente y conclusión; solicita la prueba adecuada."
+        ]
+      },
+      "official": {
+        "title": "ECB guide to internal models, June 2026: Documentation",
+        "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guide_egim_202606.en.pdf",
+        "task": "Busca el concepto de la unidad en la fuente y explica su contexto con una frase sencilla en inglés.",
+        "note": "El texto del caso es original y didáctico; comprueba siempre la versión y aplicación vigentes de la norma."
+      },
+      "extraPractice": [
+        {
+          "id": "CRR3-A2-06-P1",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué dato no encontró Ana en el archivo de metodología?",
+          "options": [
+            "The model name.",
+            "The loan extract.",
+            "The latest validation report.",
+            "An approval date."
+          ],
+          "answer_index": 3,
+          "explanation": "La lectura indica que el archivo no muestra una fecha de aprobación.",
+          "prompt_es": "¿Qué dato no encontró Ana en el archivo de metodología?",
+          "prompt_en": "",
+          "explanation_es": "La lectura indica que el archivo no muestra una fecha de aprobación.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "An approval date."
+        },
+        {
+          "id": "CRR3-A2-06-P2",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué frase comunica la observación sin exagerar?",
+          "options": [
+            "I could not find an approval date in the file.",
+            "The methodology was never approved.",
+            "The bank has no approval process.",
+            "CRR3 was not followed by the bank."
+          ],
+          "answer_index": 0,
+          "explanation": "No encontrar la fecha en ese archivo no demuestra que nunca hubiera aprobación.",
+          "prompt_es": "¿Qué frase comunica la observación sin exagerar?",
+          "prompt_en": "",
+          "explanation_es": "No encontrar la fecha en ese archivo no demuestra que nunca hubiera aprobación.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "I could not find an approval date in the file."
+        },
+        {
+          "id": "CRR3-A2-06-P3",
+          "type": "multiple_choice",
+          "counts_toward_70_percent": true,
+          "prompt": "¿Qué debes pedir antes de cerrar la observación?",
+          "options": [
+            "A new model without checking the record.",
+            "The approval record.",
+            "A final conclusion without evidence.",
+            "The same unsigned file only."
+          ],
+          "answer_index": 1,
+          "explanation": "El registro de aprobación permite verificar el estado real.",
+          "prompt_es": "¿Qué debes pedir antes de cerrar la observación?",
+          "prompt_en": "",
+          "explanation_es": "El registro de aprobación permite verificar el estado real.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The approval record."
+        },
+        {
+          "id": "CRR3-A2-06-P4",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "I could not find an approval __ in the file.",
+          "accepted_answers": [
+            "date"
+          ],
+          "hint": "fecha",
+          "explanation": "La ausencia observada en la lectura es la fecha de aprobación.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "fecha",
+          "explanation_es": "La ausencia observada en la lectura es la fecha de aprobación.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "I could not find an approval date in the file."
+        },
+        {
+          "id": "CRR3-A2-06-P5",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "I have not reached a final __.",
+          "accepted_answers": [
+            "conclusion"
+          ],
+          "hint": "conclusión",
+          "explanation": "'Final conclusion' sería un cierre que aún no corresponde.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "conclusión",
+          "explanation_es": "'Final conclusion' sería un cierre que aún no corresponde.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "I have not reached a final conclusion."
+        },
+        {
+          "id": "CRR3-A2-06-P6",
+          "type": "fill_blank",
+          "counts_toward_70_percent": true,
+          "prompt": "Completa la frase:",
+          "sentence": "The observation is still __.",
+          "accepted_answers": [
+            "open"
+          ],
+          "hint": "abierta",
+          "explanation": "'Still open' indica que el asunto sigue pendiente de respuesta.",
+          "prompt_es": "Completa la frase:",
+          "prompt_en": "abierta",
+          "explanation_es": "'Still open' indica que el asunto sigue pendiente de respuesta.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The observation is still open."
+        },
+        {
+          "id": "CRR3-A2-06-P7",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena la comprobación pendiente.",
+          "chunks": [
+            "the approval",
+            "I",
+            "record.",
+            "need to check"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "I need to check the approval record.",
+          "explanation": "La frase indica el siguiente documento que debes verificar.",
+          "prompt_es": "Ordena la comprobación pendiente.",
+          "prompt_en": "",
+          "explanation_es": "La frase indica el siguiente documento que debes verificar.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "I need to check the approval record."
+        },
+        {
+          "id": "CRR3-A2-06-P8",
+          "type": "sentence_ordering",
+          "counts_toward_70_percent": true,
+          "prompt": "Ordena el estado de la revisión.",
+          "chunks": [
+            "still",
+            "The review",
+            "open.",
+            "is"
+          ],
+          "correct_order": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "model_answer": "The review is still open.",
+          "explanation": "'Still open' evita presentar una observación provisional como definitiva.",
+          "prompt_es": "Ordena el estado de la revisión.",
+          "prompt_en": "",
+          "explanation_es": "'Still open' evita presentar una observación provisional como definitiva.",
+          "bonus_reinforcement": false,
+          "model_answer_en": "The review is still open."
+        },
+        {
+          "id": "CRR3-A2-06-P9",
+          "type": "open_situation",
+          "counts_toward_70_percent": false,
+          "optional": true,
+          "tutor_feedback_optional": true,
+          "prompt": "En una reunión, explica que no ves firma ni fecha y pide el registro antes de concluir.",
+          "hint": "Usa 'I could not find ...', 'approval record' y 'still open'.",
+          "model_answer_en": "I could not find a signature or approval date in the file. Before I reach a conclusion, could you send the approval record, please? The observation is still open.",
+          "prompt_es": "En una reunión, explica que no ves firma ni fecha y pide el registro antes de concluir.",
+          "prompt_en": "Usa 'I could not find ...', 'approval record' y 'still open'.",
+          "explanation_es": "",
+          "bonus_reinforcement": false
+        }
+      ]
+    }
+  ]
+}
