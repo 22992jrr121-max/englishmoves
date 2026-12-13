@@ -1,5 +1,6 @@
 // Pure rules of the Trabajo space (static packages per professional area): unit progress, level choice, orientation test.
 import { LEVELS, type Level } from "./learning";
+import { PASS_MARK, percent } from "./guided";
 
 export const WORK_STEPS = ["case", "vocabulary", "reading", "listening", "sentence", "email", "roleplay", "official"] as const;
 export type WorkStep = (typeof WORK_STEPS)[number];
@@ -17,14 +18,19 @@ export function workKeys(u: UnitIds): WorkKeys {
   return { quiz: u.quiz.id, reading: u.reading.id, listening: u.listening.id, sentence: u.sentence.id, email: u.email.id, turns: [`${u.roleplay.id}#1`, `${u.roleplay.id}#2`] };
 }
 
-/** A unit is completed once reading, listening, sentence, email and both conversation turns have been attempted; repeating never lowers it. */
+/**
+ * A unit is completed once reading, listening, sentence, email and both conversation turns have been attempted
+ * AND 70 % or more of the answers match the model; below that the student improves the failed answers.
+ */
 export function workUnitProgress(state: WorkState, keys: WorkKeys) {
   const required = [keys.reading, keys.listening, keys.sentence, keys.email, ...keys.turns];
   const attempted = required.filter((k) => state.attempts[k]).length;
-  const done = attempted === required.length;
+  const allTried = attempted === required.length;
   const all = Object.values(state.attempts);
-  const score = done && all.length ? Math.round((100 * all.filter((a) => a.ok).length) / all.length) : null;
-  return { done, progress: Math.round((100 * attempted) / required.length), score };
+  const score = allTried ? percent(all.filter((a) => a.ok).length, all.length) : null;
+  const done = score !== null && score >= PASS_MARK;
+  const toImprove = required.filter((k) => state.attempts[k] && !state.attempts[k]!.ok);
+  return { done, allTried, toImprove, progress: done ? 100 : Math.min(95, Math.round((100 * attempted) / required.length)), score };
 }
 
 export function isWorkUnitId(topic: string) {

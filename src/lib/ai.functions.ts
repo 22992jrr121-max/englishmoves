@@ -154,3 +154,34 @@ export const askTutor = createServerFn({ method: "POST" })
       question: data.question,
     });
   });
+
+/** Optional review of one writing/speaking answer of a lesson by the tutor: AI runs only when the student asks. Nothing is stored. */
+export const reviewAnswer = createServerFn({ method: "POST" })
+  .middleware([requireAccess])
+  .inputValidator((d) =>
+    z
+      .object({
+        block: z.enum(["daily", "general", "work"]),
+        kind: z.enum(["writing", "speaking"]),
+        task: z.string().trim().min(1).max(1500),
+        answer: z.string().trim().min(1).max(3000),
+        model: z.string().max(3000).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { reviewAnswerText, reviewInstructions } = await import("./tutor.server");
+    const { levelFor } = await import("./learning");
+    const { jobOf } = await import("./work-job");
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("level, level_daily, level_work, work_area, job_description")
+      .eq("id", context.userId)
+      .single();
+    return reviewAnswerText({
+      instructions: reviewInstructions({ block: data.block, level: levelFor(profile, data.block), job: jobOf(profile), kind: data.kind }),
+      task: data.task,
+      answer: data.answer,
+      model: data.model || undefined,
+    });
+  });

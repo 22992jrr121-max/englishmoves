@@ -4,7 +4,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, Compass, Lock, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Page, Loading } from "@/components/Page";
+import { Page, Loading, Reveal } from "@/components/Page";
+import { TutorReview } from "@/components/TutorReview";
+import { unitOpenInLevel } from "@/lib/guided";
 import { DictateButton, ListenButton } from "@/components/audio";
 import { useItems, useProfile, useUnits } from "@/lib/data";
 import { BLOCKS, CONSOLIDATED, LEVELS, checkLocal, levelFor, type Level } from "@/lib/learning";
@@ -172,25 +174,27 @@ export function WorkCatalog() {
         </div>
       )}
 
+      {!locked && view === level && <p className="mb-3 text-sm text-muted-foreground">Las unidades se abren una tras otra: supera una (70 % o más) para abrir la siguiente.</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((t) => {
           const u = byId.get(t.id);
+          const closed = !unitOpenInLevel({ id: t.id, unitLevel: t.level, studentLevel: level, levelIds: list.map((x) => x.id), doneIds });
           const inner = (
             <>
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-muted text-xl font-extrabold text-navy">{locked ? <Lock className="h-5 w-5 text-muted-foreground" /> : t.order}</span>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-muted text-xl font-extrabold text-navy">{closed ? <Lock className="h-5 w-5 text-muted-foreground" /> : t.order}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-bold text-muted-foreground">Unidad {t.order} · {t.minutes} min</span>
                 <span className="block font-extrabold text-navy">{t.title}</span>
                 <span className="line-clamp-2 block text-sm text-muted-foreground">{t.scenario}</span>
                 {u && (
                   <span className={cn("mt-1 inline-flex items-center gap-1 text-xs font-bold", u.status === "done" ? "text-success" : "text-primary")}>
-                    {u.status === "done" ? <><CheckCircle2 className="h-3.5 w-3.5" /> Completada</> : `En curso · ${u.progress}%`}
+                    {u.status === "done" ? <><CheckCircle2 className="h-3.5 w-3.5" /> Completada{u.score !== null ? ` · ${u.score}%` : ""}</> : `En curso · ${u.progress}%`}
                   </span>
                 )}
               </span>
             </>
           );
-          return locked ? (
+          return closed ? (
             <div key={t.id} className="flex items-center gap-4 rounded-3xl bg-card/60 p-4 opacity-70">{inner}</div>
           ) : (
             <Link key={t.id} to="/work/$id" params={{ id: t.id }} className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-soft transition hover:-translate-y-0.5 active:scale-[0.98]">{inner}</Link>
@@ -222,7 +226,7 @@ export function WorkCatalog() {
  * An open answer corrected without AI: exact match against the model (ignoring case, punctuation and contractions);
  * otherwise the student compares with the model and marks it, and may write a second attempt.
  */
-export function OpenTask({ taskId, prompt, listen, model, rubric, words, rows = 3, dictate, saved, after, onSave, onNext, nextLabel = "Continuar" }: {
+export function OpenTask({ taskId, prompt, listen, model, rubric, words, rows = 3, dictate, review, saved, after, onSave, onNext, nextLabel = "Continuar" }: {
   taskId: string;
   prompt: ReactNode;
   /** English text of the prompt, to offer it read aloud next to the label. */
@@ -232,6 +236,8 @@ export function OpenTask({ taskId, prompt, listen, model, rubric, words, rows = 
   words?: string;
   rows?: number;
   dictate?: boolean;
+  /** Offers the optional "Revisar con el Tutor" (AI only when pressed) for this writing or speaking answer. */
+  review?: { kind: "writing" | "speaking"; task: string };
   saved: WorkAttempt | undefined;
   after?: ReactNode;
   onSave: (a: WorkAttempt, firstTime: boolean) => Promise<void>;
@@ -263,16 +269,22 @@ export function OpenTask({ taskId, prompt, listen, model, rubric, words, rows = 
   }
   async function assess(v: boolean) {
     setOk(v);
-    await store({ first: text.trim(), ok: v });
+    await store({ first: text.trim(), ...(second ? { second } : {}), ok: v });
   }
   async function saveRetry() {
     const s = retry.trim();
-    const nowOk = (ok ?? false) || checkLocal(s, model);
+    const match = checkLocal(s, model);
     setSecond(s);
-    setOk(nowOk);
     setRetrying(false);
     setRetry("");
-    await store({ first: text.trim(), second: s, ok: nowOk });
+    if (match || ok) {
+      setOk(true);
+      await store({ first: text.trim(), second: s, ok: true });
+    } else {
+      // The second attempt is compared with the model again: a better answer recovers the mark.
+      setOk(null);
+      await store({ first: text.trim(), second: s, ok: false });
+    }
   }
 
   return (
@@ -311,14 +323,17 @@ export function OpenTask({ taskId, prompt, listen, model, rubric, words, rows = 
             </div>
           )}
 
+          {review && <TutorReview block="work" kind={review.kind} task={review.task} answer={second || text} model={model} />}
+
           {ok === null ? (
-            <div className="rounded-3xl bg-card p-5 shadow-soft">
+            <Reveal className="rounded-3xl bg-card p-5 shadow-soft">
+              {second && <p lang="en" className="mb-3 whitespace-pre-line rounded-2xl bg-muted p-3 text-sm"><span className="font-bold">Tu segundo intento: </span>{second}</p>}
               <p className="font-bold text-navy">Compara con el modelo: ¿tu respuesta dice lo mismo?</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => assess(true)} className={softBtn}>✅ Sí, es equivalente</button>
                 <button type="button" onClick={() => assess(false)} className={softBtn}>✏️ Tengo que mejorarla</button>
               </div>
-            </div>
+            </Reveal>
           ) : (
             <>
               <p className={cn("rounded-2xl p-3 text-sm font-bold", ok ? "bg-mint-soft text-navy" : "bg-sun-soft text-navy")} aria-live="polite">
@@ -338,7 +353,7 @@ export function OpenTask({ taskId, prompt, listen, model, rubric, words, rows = 
               ) : (
                 <button type="button" onClick={() => setRetrying(true)} className={softBtn}><RotateCcw className="h-4 w-4" /> Intentarlo de nuevo</button>
               )}
-              {onNext && <button type="button" onClick={onNext} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground">{nextLabel}</button>}
+              {onNext && <Reveal><button type="button" onClick={onNext} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground">{nextLabel}</button></Reveal>}
             </>
           )}
         </>

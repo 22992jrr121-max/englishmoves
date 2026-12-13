@@ -4,9 +4,10 @@ import { normalize, type Block } from "@/lib/learning";
 import { buildPractice, requeue, type PracticeCard, type PracticeQ } from "@/lib/practice";
 import { useItems, useRecordAttempt } from "@/lib/data";
 import { ExerciseCard, type Feedback } from "./lesson";
+import { Reveal } from "./Page";
 
 /** Optional extra rounds built from the unit's own words and sentences; failed questions come back before the round ends. */
-export function ExtraPractice({ block, unitId, cards, sentences, perRound = 10, kindsPerCard = 1, sentenceCount = 4 }: {
+export function ExtraPractice({ block, unitId, cards, sentences, perRound = 10, kindsPerCard = 1, sentenceCount = 4, recognise = false }: {
   block: Block;
   unitId: string;
   cards: PracticeCard[];
@@ -14,6 +15,8 @@ export function ExtraPractice({ block, unitId, cards, sentences, perRound = 10, 
   perRound?: number;
   kindsPerCard?: number;
   sentenceCount?: number;
+  /** Start by recognising each word (English → Spanish) before producing it. */
+  recognise?: boolean;
 }) {
   const items = useItems();
   const record = useRecordAttempt();
@@ -24,12 +27,12 @@ export function ExtraPractice({ block, unitId, cards, sentences, perRound = 10, 
   const [first, setFirst] = useState({ right: 0, total: 0 });
 
   const unitItems = (items.data ?? []).filter((it) => it.unit_id === unitId);
-  const size = Math.min(perRound, cards.length) * kindsPerCard + Math.min(sentenceCount, sentences.length);
+  const size = Math.min(perRound, cards.length) * (kindsPerCard + (recognise && cards.length >= 3 ? 1 : 0)) + Math.min(sentenceCount, sentences.length);
   if (!size) return null;
 
   function start(r: number) {
     const withMastery = cards.map((c) => ({ ...c, mastery: unitItems.find((it) => normalize(it.term) === normalize(c.term))?.mastery ?? 0 }));
-    const q = buildPractice({ cards: withMastery, sentences, perRound, kindsPerCard, sentenceCount, round: r });
+    const q = buildPractice({ cards: withMastery, sentences, perRound, kindsPerCard, sentenceCount, round: r, recognise });
     setRound(r);
     setQueue(q);
     setI(0);
@@ -78,9 +81,9 @@ export function ExtraPractice({ block, unitId, cards, sentences, perRound = 10, 
         }}
       />
       {answered && (
-        <button type="button" onClick={() => { setI(i + 1); setAnswered(false); }} className="h-12 w-full rounded-full bg-navy font-bold text-navy-foreground">
+        <Reveal><button type="button" onClick={() => { setI(i + 1); setAnswered(false); }} className="h-12 w-full rounded-full bg-navy font-bold text-navy-foreground">
           {i + 1 >= queue.length ? "Terminar práctica extra" : "Siguiente ejercicio"}
-        </button>
+        </button></Reveal>
       )}
     </section>
   );

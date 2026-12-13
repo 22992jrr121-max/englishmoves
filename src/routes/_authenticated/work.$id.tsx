@@ -3,16 +3,17 @@ import { practiceSentences } from "@/lib/practice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, ExternalLink, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ExternalLink, Lock, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { Page, Loading, Empty } from "@/components/Page";
 import { ListenButton } from "@/components/audio";
 import { QuestionSet } from "@/components/daily";
 import { OpenTask } from "@/components/work";
-import { ensureWorkUnit, useProfile, useRecordAttempt } from "@/lib/data";
+import { ensureWorkUnit, useProfile, useRecordAttempt, useUnits } from "@/lib/data";
 import { BLOCKS, levelFor } from "@/lib/learning";
-import { areaById, loadWorkUnit, spokenScript, type WorkUnit } from "@/lib/work";
+import { areaById, loadWorkUnit, spokenScript, unitsOf, type WorkUnit } from "@/lib/work";
+import { PASS_MARK, unitOpenInLevel } from "@/lib/guided";
 import { WORK_STEPS, WORK_STEP_LABEL, workKeys, workUnitOpen, workUnitProgress, type WorkAttempt, type WorkState, type WorkStep } from "@/lib/work-rules";
 import { cn } from "@/lib/utils";
 
@@ -29,14 +30,18 @@ const backLink = "inline-flex h-12 items-center gap-2 rounded-full bg-primary px
 function WorkUnitPage() {
   const { id } = Route.useParams();
   const profile = useProfile();
+  const units = useUnits();
   const unit = useQuery({ queryKey: ["work-unit", id], queryFn: () => loadWorkUnit(id), staleTime: Infinity });
-  if (profile.isLoading || unit.isLoading) return <Loading />;
+  if (profile.isLoading || unit.isLoading || units.isLoading) return <Loading />;
   const back = <Link to="/block/$block" params={{ block: "work" }} className={backLink}>Ir a {BLOCKS.work.short}</Link>;
   if (!unit.data) return <Page><Empty title="Unidad no encontrada" text="Vuelve a tu temario y elige otra unidad.">{back}</Empty></Page>;
   if (profile.data?.work_area !== unit.data.area) return <Page><Empty title="Unidad de otra área" text="Esta unidad pertenece a un área profesional que no es la que tienes elegida.">{back}</Empty></Page>;
   const level = levelFor(profile.data, "work");
   if (!workUnitOpen(unit.data.level, level))
     return <Page><Empty title={`Unidad de nivel ${unit.data.level}`} text={`Ahora estudias en ${level}. Se abre al completar tu nivel o si cambias de nivel en tu temario.`}>{back}</Empty></Page>;
+  const doneIds = (units.data ?? []).filter((x) => x.block === "work" && x.status === "done").map((x) => x.topic);
+  if (!unitOpenInLevel({ id, unitLevel: unit.data.level, studentLevel: level, levelIds: unitsOf(unit.data.area, unit.data.level).map((x) => x.id), doneIds }))
+    return <Page><Empty title="Unidad bloqueada" text="Las unidades se abren una tras otra: supera primero las anteriores de tu nivel.">{back}</Empty></Page>;
   return <UnitView unit={unit.data} />;
 }
 
@@ -71,7 +76,10 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
     official: progress.done,
   };
   const firstOpen = WORK_STEPS.findIndex((s) => !stepDone[s]);
-  const stepIdx = stepSel ?? (firstOpen < 0 ? WORK_STEPS.length - 1 : firstOpen);
+  // Guided mode: a step opens only when the ones before it are done (the case is just the introduction).
+  const canGo = (i: number) => WORK_STEPS.slice(1, i).every((s) => stepDone[s]);
+  const start = firstOpen < 0 ? WORK_STEPS.length - 1 : firstOpen;
+  const stepIdx = stepSel !== null && canGo(stepSel) ? stepSel : start;
   const step = WORK_STEPS[stepIdx]!;
   const go = (i: number) => {
     setStepSel(i);
@@ -87,7 +95,7 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
     const write = () =>
       supabase
         .from("units")
-        .update({ content: content as unknown as NonNullable<Json>, progress: p.progress, status: p.done ? "done" : "in_progress", score: p.score ?? r.score, updated_at: new Date().toISOString() })
+        .update({ content: content as unknown as NonNullable<Json>, progress: p.progress, status: p.done || r.status === "done" ? "done" : "in_progress", score: p.score ?? r.score, updated_at: new Date().toISOString() })
         .eq("id", r.id);
     queue.current = queue.current.then(write, write);
     await queue.current;
@@ -96,6 +104,8 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
     qc.invalidateQueries({ queryKey: ["units"] });
   };
   const missing = WORK_STEPS.filter((s) => ["reading", "listening", "sentence", "email", "roleplay"].includes(s) && !stepDone[s]);
+  const stepOfKey: Record<string, WorkStep> = { [keys.reading]: "reading", [keys.listening]: "listening", [keys.sentence]: "sentence", [keys.email]: "email", [keys.turns[0]]: "roleplay", [keys.turns[1]]: "roleplay" };
+  const toImprove = [...new Set(progress.toImprove.map((k) => stepOfKey[k]!))];
 
   return (
     <Page>
@@ -106,12 +116,12 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
         <p className="mt-1 text-sm text-muted-foreground">{u.scenario}</p>
       </div>
 
-      <div className="sticky top-0 z-30 -mx-4 mb-5 bg-background/90 px-4 py-2 backdrop-blur">
+      <div className="sticky top-12 z-20 -mx-4 mb-5 bg-background/90 px-4 py-2 backdrop-blur">
         <ol className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1" aria-label="Pasos de la unidad">
           {WORK_STEPS.map((s, i) => (
             <li key={s} className="shrink-0">
-              <button onClick={() => setStepSel(i)} aria-current={i === stepIdx ? "step" : undefined} className={cn("flex h-10 items-center gap-1 rounded-full px-3 text-xs font-bold transition sm:text-sm", i === stepIdx ? "bg-card text-navy shadow-soft" : "text-muted-foreground")}>
-                {stepDone[s] && <CheckCircle2 className="h-3.5 w-3.5 text-success" />}{i + 1}. {WORK_STEP_LABEL[s]}
+              <button disabled={!canGo(i)} onClick={() => setStepSel(i)} aria-current={i === stepIdx ? "step" : undefined} className={cn("flex h-10 items-center gap-1 rounded-full px-3 text-xs font-bold transition disabled:opacity-50 sm:text-sm", i === stepIdx ? "bg-card text-navy shadow-soft" : "text-muted-foreground")}>
+                {stepDone[s] ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : !canGo(i) ? <Lock className="h-3 w-3" /> : null}{i + 1}. {WORK_STEP_LABEL[s]}
               </button>
             </li>
           ))}
@@ -146,7 +156,7 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">Estos términos entran en tu repaso de {BLOCKS.work.short}.</p>
-            <ExtraPractice block="work" unitId={r.id} cards={u.vocabulary.map((v) => ({ term: v.en, meaning: v.es }))} sentences={practiceSentences([u.reading.text, u.sentence.model])} perRound={5} kindsPerCard={3} sentenceCount={4} />
+            <ExtraPractice block="work" unitId={r.id} cards={u.vocabulary.map((v) => ({ term: v.en, meaning: v.es }))} sentences={practiceSentences([u.reading.text, u.sentence.model])} perRound={5} kindsPerCard={3} sentenceCount={4} recognise />
             <QuestionSet
               items={[{ ...u.quiz, why: "" }]}
               onFirstTry={(item, picked) => void saver(keys.quiz, "vocabulary", item.prompt, item.options[item.answer] ?? "")({ first: item.options[picked] ?? "", ok: picked === item.answer }, true)}
@@ -188,9 +198,9 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
           </>
         )}
 
-        {step === "sentence" && <OpenTask taskId={u.sentence.id} prompt={u.sentence.prompt} model={u.sentence.model} saved={at(keys.sentence)} onSave={saver(keys.sentence, "sentence", u.sentence.prompt, u.sentence.model)} onNext={next} />}
+        {step === "sentence" && <OpenTask review={{ kind: "writing", task: u.sentence.prompt }} taskId={u.sentence.id} prompt={u.sentence.prompt} model={u.sentence.model} saved={at(keys.sentence)} onSave={saver(keys.sentence, "sentence", u.sentence.prompt, u.sentence.model)} onNext={next} />}
 
-        {step === "email" && <OpenTask taskId={u.email.id} prompt={<>✉️ Escribe un correo en inglés. {u.email.prompt}</>} model={u.email.model} rubric={u.email.rubric} words={u.email.words} rows={8} saved={at(keys.email)} onSave={saver(keys.email, "email", u.email.prompt, u.email.model)} onNext={next} />}
+        {step === "email" && <OpenTask review={{ kind: "writing", task: `Write an email. ${u.email.prompt}` }} taskId={u.email.id} prompt={<>✉️ Escribe un correo en inglés. {u.email.prompt}</>} model={u.email.model} rubric={u.email.rubric} words={u.email.words} rows={8} saved={at(keys.email)} onSave={saver(keys.email, "email", u.email.prompt, u.email.model)} onNext={next} />}
 
         {step === "roleplay" && (
           <>
@@ -203,6 +213,7 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
                   key={key}
                   taskId={key}
                   dictate
+                  review={{ kind: "speaking", task: `${u.roleplay.prompt} Question: ${t.teacher}` }}
                   listen={t.teacher}
                   prompt={<span lang="en">{t.teacher}</span>}
                   model={t.model}
@@ -228,8 +239,16 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
             {progress.done ? (
               <div className="rounded-3xl bg-mint-soft p-5 text-center">
                 <p className="font-extrabold text-navy">🏆 Unidad completada</p>
-                <p className="mt-1 text-sm text-muted-foreground">Puedes repetir cualquier paso cuando quieras: repetir no penaliza.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Nota: {progress.score}%. Puedes repetir cualquier paso cuando quieras: repetir no penaliza.</p>
                 <Link to="/block/$block" params={{ block: "work" }} className={cn(backLink, "mt-3")}>Volver a las unidades</Link>
+              </div>
+            ) : progress.allTried ? (
+              <div className="rounded-3xl bg-sun-soft p-5">
+                <p className="font-extrabold text-navy">💪 Te has quedado en un {progress.score}%</p>
+                <p className="mt-1 text-sm text-navy">Para superar la unidad necesitas un {PASS_MARK}%. Mejora solo estas respuestas con un segundo intento y recupera la nota:</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {toImprove.map((s) => <button key={s} onClick={() => go(WORK_STEPS.indexOf(s))} className="h-11 rounded-full bg-card px-5 text-sm font-bold text-navy">{WORK_STEP_LABEL[s]}</button>)}
+                </div>
               </div>
             ) : (
               <div className="rounded-3xl bg-sun-soft p-5">

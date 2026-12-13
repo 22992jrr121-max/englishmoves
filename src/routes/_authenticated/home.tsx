@@ -4,7 +4,8 @@ import { Page, Loading } from "@/components/Page";
 import { blockStyle } from "@/components/SpaceBar";
 import { useAttempts, useItems, useNotes, useProfile, useRoles, useUnits, streakFrom } from "@/lib/data";
 import { isAdmin } from "@/lib/access";
-import { BLOCKS, CONSOLIDATED, levelFor, ofBlock, type Block } from "@/lib/learning";
+import { BLOCKS, CONSOLIDATED, LEVELS, levelFor, ofBlock, type Block } from "@/lib/learning";
+import { greetingName } from "@/lib/guided";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/home")({
@@ -26,9 +27,13 @@ function Home() {
   const attempts = useAttempts();
   const notes = useNotes();
   const roles = useRoles();
+  const { user } = Route.useRouteContext();
   if (profile.isLoading) return <Loading />;
   if (profile.data && !profile.data.onboarded) return <Navigate to="/onboarding" />;
   const p = profile.data;
+  const name = greetingName(p?.display_name, user.email);
+  // Cotidiano has no level until its own placement test is done.
+  const placed = (LEVELS as readonly string[]).includes(p?.level_daily ?? "");
   const streak = streakFrom((attempts.data ?? []).map((a) => a.created_at));
 
   return (
@@ -48,7 +53,7 @@ function Home() {
     >
       <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-navy p-5 text-navy-foreground sm:p-7">
         <div className="min-w-0">
-          <p className="text-sm opacity-75">¡Hola, {p?.display_name ?? "estudiante"}! 👋</p>
+          <p className="text-sm opacity-75">{name ? `¡Hola, ${name}!` : "¡Hola!"} 👋</p>
           <h1 className="mt-1 text-2xl font-extrabold sm:text-4xl">¿En qué nos enfocamos hoy?</h1>
           <p className="mt-2 text-sm opacity-75">Cada espacio va por separado: su nivel, sus lecciones, su repaso, su Emma y su libreta.</p>
         </div>
@@ -70,7 +75,7 @@ function Home() {
             <Link key={b} to="/block/$block" params={{ block: b }} className="group flex flex-col overflow-hidden rounded-3xl bg-card shadow-soft transition hover:-translate-y-1">
               <div className={cn("relative min-h-40 p-5", blockStyle[b].cls)}>
                 <img src={blockStyle[b].img} alt="" width={420} height={420} className="absolute -bottom-4 -right-3 h-32 w-32 object-contain transition group-hover:scale-110" />
-                <span className="inline-flex rounded-full bg-card/25 px-2.5 py-1 text-xs font-extrabold">Nivel {levelFor(p, b)}</span>
+                <span className="inline-flex rounded-full bg-card/25 px-2.5 py-1 text-xs font-extrabold">{b === "daily" && !placed ? "Pendiente de prueba de nivel" : `Nivel ${levelFor(p, b)}`}</span>
                 <h2 className="relative mt-3 max-w-[70%] text-xl font-extrabold leading-tight">{BLOCKS[b].name}</h2>
                 <p className="relative mt-1 max-w-[65%] text-xs opacity-90">{ABOUT[b]}</p>
               </div>

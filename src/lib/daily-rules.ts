@@ -1,5 +1,6 @@
 // Pure rules of the Cotidiano ("Vida cotidiana") package: placement routing, exam scoring, promotion, unit progress.
 import { LEVELS, type Level } from "./learning";
+import { PASS_MARK, percent } from "./guided";
 
 export const DAILY_CONTEXTS = ["work", "travel", "daily"] as const;
 export type DailyContext = (typeof DAILY_CONTEXTS)[number];
@@ -92,7 +93,18 @@ export function chooseExamForm(formIds: string[], usedIds: string[]) {
 export const DAILY_STEPS = ["reading", "listening", "language", "writing", "speaking", "review"] as const;
 export type DailyStep = (typeof DAILY_STEPS)[number];
 export const STEP_LABEL: Record<DailyStep, string> = { reading: "Lectura", listening: "Escucha", language: "Lengua", writing: "Escritura", speaking: "Conversación", review: "Revisión" };
-export type VariantState = { step: number; done: boolean; correct: number; total: number; marks?: Partial<Record<DailyStep, [number, number]>>; draft?: string; turns?: [string, string] };
+/** `missed` keeps, per step, the questions failed at the first try and not recovered yet in a reinforcement round. */
+export type VariantState = { step: number; done: boolean; correct: number; total: number; marks?: Partial<Record<DailyStep, [number, number]>>; missed?: Partial<Record<DailyStep, number[]>>; draft?: string; turns?: [string, string] };
+
+/** Mark of a situation: its reading, listening and language questions (first try, plus the ones recovered). */
+export function variantScore(v: Pick<VariantState, "correct" | "total">) {
+  return percent(v.correct, v.total);
+}
+
+/** A situation can be finished only with 70 % or more; below it the student does a reinforcement round. */
+export function variantPassed(v: Pick<VariantState, "correct" | "total">) {
+  return variantScore(v) >= PASS_MARK;
+}
 export type DailyState = { daily: string; variants: Partial<Record<DailyContext, VariantState>> };
 
 /** A unit is completed as soon as one of its three situations is finished; progress follows the most advanced one. */

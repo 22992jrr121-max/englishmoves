@@ -13,6 +13,8 @@ export type PracticeInput = {
   /** Sentence exercises (word order, dictation) per round. */
   sentenceCount?: number;
   round?: number;
+  /** Start the round recognising each word (English → Spanish) before producing it. */
+  recognise?: boolean;
 };
 
 const KINDS = ["produce", "choose", "dictation"] as const;
@@ -77,6 +79,12 @@ export function buildPractice(input: PracticeInput, rnd: () => number = Math.ran
   const kinds = Math.max(1, Math.min(3, input.kindsPerCard ?? 1));
   const sorted = cards.map((c, i) => ({ c, i })).sort((a, b) => (a.c.mastery ?? 0) - (b.c.mastery ?? 0) || a.i - b.i).map((x) => x.c);
   const out: PracticeQ[] = [];
+  if (input.recognise && cards.length >= 3)
+    for (let i = 0; i < perRound; i++) {
+      const c = sorted[(round * perRound + i) % sorted.length]!;
+      const others = shuffled(cards.filter((o) => normalize(o.meaning) !== normalize(c.meaning)), rnd).slice(0, 2);
+      out.push({ term: c.term, ex: { type: "multiple_choice", section: "Práctica extra · del inglés al español", instruction_es: "¿Qué significa?", prompt: c.term, options: shuffled([c.meaning, ...others.map((o) => o.meaning)], rnd), answer: c.meaning, explanation_es: `«${c.term}» significa «${c.meaning}».` } });
+    }
   for (let k = 0; k < kinds; k++)
     for (let i = 0; i < perRound; i++) {
       const c = sorted[(round * perRound + i) % sorted.length]!;

@@ -27,14 +27,22 @@ describe("Trabajo package", () => {
 });
 
 describe("unit completion", () => {
-  it("is completed after attempting reading, listening, sentence, email and both conversation turns", () => {
-    const five = { [keys.reading]: a(true), [keys.listening]: a(false), [keys.sentence]: a(true), [keys.email]: a(false), [keys.turns[0]]: a(true) };
+  const required = [keys.reading, keys.listening, keys.sentence, keys.email, ...keys.turns];
+  it("needs reading, listening, sentence, email and both conversation turns attempted", () => {
+    const five = { [keys.reading]: a(true), [keys.listening]: a(true), [keys.sentence]: a(true), [keys.email]: a(false), [keys.turns[0]]: a(true) };
     expect(workUnitProgress(state(five), keys)).toMatchObject({ done: false, progress: 83, score: null });
-    expect(workUnitProgress(state({ ...five, [keys.turns[1]]: a(true) }), keys)).toMatchObject({ done: true, progress: 100, score: 67 });
+    expect(workUnitProgress(state({ ...five, [keys.turns[1]]: a(true) }), keys)).toMatchObject({ done: true, progress: 100, score: 83 });
   });
-  it("does not need the vocabulary question, and a wrong answer never blocks completion", () => {
-    const all = Object.fromEntries([keys.reading, keys.listening, keys.sentence, keys.email, ...keys.turns].map((k) => [k, a(false)]));
-    expect(workUnitProgress(state(all), keys).done).toBe(true);
+  it("is not completed below 70 % and says which answers to improve", () => {
+    const four = Object.fromEntries(required.map((k, i) => [k, a(i < 4)]));
+    const p = workUnitProgress(state(four), keys);
+    expect(p).toMatchObject({ done: false, allTried: true, score: 67 });
+    expect(p.progress).toBeLessThan(100);
+    expect(p.toImprove).toEqual([keys.turns[0], keys.turns[1]]);
+    // improving one of them reaches the pass mark
+    expect(workUnitProgress(state({ ...four, [keys.turns[0]]: a(true) }), keys)).toMatchObject({ done: true, score: 83 });
+  });
+  it("does not open with the vocabulary question alone", () => {
     expect(workUnitProgress(state({ [keys.quiz]: a(true) }), keys)).toMatchObject({ done: false, progress: 0 });
   });
 });

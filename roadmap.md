@@ -33,5 +33,10 @@
 - [x] Fix: review no longer shows "nothing to review" when attempts load after the vocabulary
 - [x] Extra practice from existing content in the three spaces + failed questions repeated (General sections, extra rounds)
 - [ ] Integrate Jessica's new exercise material (waits on her package)
-- [ ] Minimum score to complete a section/unit and retry of failed questions (waits on Jessica)
-- [ ] Mobile: smaller logo inside spaces, dock not covering the "Siguiente" button (waits on Jessica)
+
+## Improvements agreed after the audit
+- [x] Guided mode: units in order, sections/steps in order (three spaces)
+- [x] 70 % pass mark + reinforcement round with only the failed questions (General sections, Cotidiano situations, Trabajo units)
+- [x] Optional "Revisar con el Tutor" on writing/speaking answers
+- [x] Vocabulary: EN→ES first, then ES→EN
+- [x] Mobile: compact header in spaces, action button scrolls above the dock, "Pendiente de prueba de nivel", clean greeting

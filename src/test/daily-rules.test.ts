@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseExamForm, dailyUnitOpen, planPlacement, promotionDecision, receptiveStatus, scoreClosed, suggestedContext, unitProgress } from "@/lib/daily-rules";
+import { chooseExamForm, dailyUnitOpen, planPlacement, promotionDecision, receptiveStatus, scoreClosed, suggestedContext, unitProgress, variantPassed, variantScore } from "@/lib/daily-rules";
 
 describe("Cotidiano placement test", () => {
   it("starts at B1", () => {
@@ -68,6 +68,11 @@ describe("Cotidiano units", () => {
   it("is completed when one situation is finished", () => {
     expect(unitProgress({ daily: "a2-5", variants: { travel: { step: 3, done: false, correct: 2, total: 3 } } })).toMatchObject({ done: false, progress: 50 });
     expect(unitProgress({ daily: "a2-5", variants: { travel: { step: 3, done: false, correct: 2, total: 3 }, work: { step: 6, done: true, correct: 2, total: 3 } } })).toMatchObject({ done: true, progress: 100, score: 67 });
+  });
+  it("lets a situation be finished only from 70 %", () => {
+    expect(variantScore({ correct: 6, total: 9 })).toBe(67);
+    expect(variantPassed({ correct: 6, total: 9 })).toBe(false);
+    expect(variantPassed({ correct: 7, total: 9 })).toBe(true);
   });
   it("suggests the preferred context, or rotates the three in Variado", () => {
     expect(suggestedContext("travel", 4)).toBe("travel");

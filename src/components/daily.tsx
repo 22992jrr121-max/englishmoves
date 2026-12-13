@@ -9,6 +9,7 @@ import { useDailyAttempts, useProfile, useUnits } from "@/lib/data";
 import { DAILY_INDEX } from "@/lib/daily";
 import { CONTEXT_LABEL, isDailyPreference, isDailyUnitId, suggestedContext, type DailyPreference } from "@/lib/daily-rules";
 import { BLOCKS, LEVELS, type Level } from "@/lib/learning";
+import { unitOpenInLevel } from "@/lib/guided";
 import { cn } from "@/lib/utils";
 
 const CONTEXT_EMOJI: Record<string, string> = { mixed: "🔀", work: "💼", travel: "🧳", daily: "🛒" };
@@ -71,7 +72,7 @@ export function Choice({ n, item, value, onPick, review }: { n: number; item: Ch
 type Item = ChoiceItem & { answer: number; why: string };
 
 /** Practice questions: instant correction with the reason, retry allowed; only the first try counts for the score. */
-export function QuestionSet({ items, onFirstTry, onDone, doneLabel = "Continuar" }: { items: Item[]; onFirstTry?: (item: Item, picked: number) => void; onDone: (correct: number, total: number) => void; doneLabel?: string }) {
+export function QuestionSet({ items, onFirstTry, onDone, doneLabel = "Continuar" }: { items: Item[]; onFirstTry?: (item: Item, picked: number) => void; onDone: (correct: number, total: number, missed: number[]) => void; doneLabel?: string }) {
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [first, setFirst] = useState<Record<number, boolean>>({});
   const all = items.every((_, i) => picks[i] !== undefined);
@@ -103,14 +104,14 @@ export function QuestionSet({ items, onFirstTry, onDone, doneLabel = "Continuar"
           )}
         </div>
       ))}
-      <button type="button" disabled={!all} onClick={() => onDone(Object.values(first).filter(Boolean).length, items.length)} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground disabled:opacity-40">
+      <button type="button" disabled={!all} onClick={() => onDone(Object.values(first).filter(Boolean).length, items.length, items.map((_, i) => i).filter((i) => !first[i]))} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground disabled:opacity-40">
         {doneLabel}
       </button>
     </div>
   );
 }
 
-/** Cotidiano home: the six units of the student's level, in any order, with the suggested situation and the level exam. */
+/** Cotidiano home: the six units of the student's level, opened one after another, with the suggested situation and the level exam. */
 export function DailyCatalog() {
   const profile = useProfile();
   const units = useUnits();
@@ -137,6 +138,8 @@ export function DailyCatalog() {
   const old = mine.filter((u) => !isDailyUnitId(u.topic));
   const list = DAILY_INDEX.filter((u) => u.level === view).sort((a, b) => a.order - b.order);
   const next = list.find((u) => byId.get(u.id)?.status !== "done");
+  const doneIds = mine.filter((u) => u.status === "done").map((u) => u.topic);
+  const levelIds = list.map((u) => u.id);
   const nextLevel = LEVELS[LEVELS.indexOf(level) + 1] ?? null;
   const placed = (attempts.data ?? []).some((a) => a.kind === "placement" && a.status === "graded");
 
@@ -174,10 +177,11 @@ export function DailyCatalog() {
         <p className="mb-4 rounded-2xl bg-sun-soft p-3 text-sm font-semibold text-navy">🔒 Se abre al aprobar el examen de nivel {level}. <Link to="/daily-exam" className="font-bold text-primary">Ver examen</Link></p>
       )}
 
+      {view === level && <p className="mb-3 text-sm text-muted-foreground">Las unidades se abren una tras otra: supera una (70 % o más) para abrir la siguiente.</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((t) => {
           const u = byId.get(t.id);
-          const open = LEVELS.indexOf(t.level) <= LEVELS.indexOf(level);
+          const open = unitOpenInLevel({ id: t.id, unitLevel: t.level, studentLevel: level, levelIds, doneIds });
           const ctx = suggestedContext(pref, t.order);
           const inner = (
             <>

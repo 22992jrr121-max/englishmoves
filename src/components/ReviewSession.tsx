@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { BLOCKS, CONSOLIDATED, ofBlock, type Block, type Exercise } from "@/lib/learning";
 import { useAttempts, useItems, useRecordAttempt } from "@/lib/data";
 import { ExerciseCard, type Feedback } from "./lesson";
-import { Empty, Loading } from "./Page";
+import { Empty, Loading, Reveal } from "./Page";
 
 type Item = { id: string; term: string; meaning: string; example: string | null; mastery: number; attempts: number; correct: number; block: string; unit_id: string | null };
 type Q = { ex: Exercise; item?: Item; unit_id?: string | null; block?: string | null };
@@ -105,7 +105,7 @@ export function ReviewSession({ block, count = 8, compact = false }: { block: Bl
           }}
         />
         {answered && (
-          <button onClick={() => { setI(i + 1); setAnswered(false); }} className="mt-4 h-12 w-full rounded-full bg-navy font-bold text-navy-foreground">Siguiente</button>
+          <Reveal><button onClick={() => { setI(i + 1); setAnswered(false); }} className="mt-4 h-12 w-full rounded-full bg-navy font-bold text-navy-foreground">Siguiente</button></Reveal>
         )}
       </div>
     </div>

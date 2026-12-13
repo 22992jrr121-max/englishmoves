@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Mic, Pause, Play, Square, X } from "lucide-react";
 import { checkCourseAnswer } from "@/lib/learning";
 import type { CourseExercise } from "@/lib/course";
-import { ListenButton } from "./audio";
+import { DictateButton, ListenButton } from "./audio";
+import { TutorReview } from "./TutorReview";
 import { cn } from "@/lib/utils";
 import { speakEnglish, stopSpeaking } from "@/lib/speech";
 import { Button } from "@/components/ui/button";
@@ -156,6 +157,12 @@ export function CourseExerciseCard({ ex, criteria, range, onDone }: { ex: Course
       {ex.format === "oral_recording" && (
         <>
           <OralPractice criteria={criteria} />
+          <div className="space-y-2 rounded-2xl bg-muted p-3">
+            <label htmlFor={`said-${ex.id}`} className="block text-sm font-bold text-navy">¿Quieres que el Tutor lo revise? Dicta o escribe lo que has dicho (opcional)</label>
+            <textarea id={`said-${ex.id}`} lang="en" value={value} onChange={(e) => setValue(e.target.value)} rows={2} placeholder="Lo que has dicho en inglés…" className="w-full rounded-2xl border-2 bg-background p-3 outline-hidden focus:border-primary" />
+            <DictateButton onText={(t) => setValue((x) => (x ? `${x} ${t}` : t))} />
+          </div>
+          <TutorReview block="general" kind="speaking" task={ex.prompt} answer={value} />
           {!sent && <button onClick={() => { setResult(null); onDone("oral", null); }} className="h-12 w-full rounded-full bg-secondary font-bold">He practicado en voz alta</button>}
         </>
       )}
@@ -163,6 +170,7 @@ export function CourseExerciseCard({ ex, criteria, range, onDone }: { ex: Course
       {ex.format === "written_response" && (
         <>
           <WrittenPractice criteria={criteria} range={range} value={value} onChange={setValue} />
+          <TutorReview block="general" kind="writing" task={`${ex.prompt}${range ? ` (${range})` : ""}`} answer={value} />
           {!sent && <button disabled={!value.trim()} onClick={() => { setResult(null); onDone(value, null); }} className="h-12 w-full rounded-full bg-secondary font-bold disabled:opacity-50">He revisado mi texto</button>}
         </>
       )}

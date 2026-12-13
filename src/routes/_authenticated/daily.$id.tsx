@@ -6,12 +6,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, Compass, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Page, Loading, Empty } from "@/components/Page";
+import { TutorReview } from "@/components/TutorReview";
 import { DictateButton, ListenButton } from "@/components/audio";
 import { AudioPlayer, QuestionSet, contextEmoji } from "@/components/daily";
-import { ensureDailyUnit, useProfile, useRecordAttempt } from "@/lib/data";
-import { loadDailyUnit, type DailyUnit, type DailyVariant } from "@/lib/daily";
-import { DAILY_STEPS, STEP_LABEL, dailyUnitOpen, isDailyPreference, suggestedContext, unitProgress, type DailyContext, type DailyState, type DailyStep, type VariantState } from "@/lib/daily-rules";
+import { ensureDailyUnit, useProfile, useRecordAttempt, useUnits } from "@/lib/data";
+import { DAILY_INDEX, loadDailyUnit, type DailyItem, type DailyUnit, type DailyVariant } from "@/lib/daily";
+import { DAILY_STEPS, STEP_LABEL, dailyUnitOpen, isDailyPreference, suggestedContext, unitProgress, variantPassed, variantScore, type DailyContext, type DailyState, type DailyStep, type VariantState } from "@/lib/daily-rules";
 import { LEVELS, type Level } from "@/lib/learning";
+import { PASS_MARK, unitOpenInLevel } from "@/lib/guided";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/daily/$id")({
@@ -24,8 +26,9 @@ const EMPTY: VariantState = { step: 0, done: false, correct: 0, total: 0 };
 function DailyUnitPage() {
   const { id } = Route.useParams();
   const profile = useProfile();
+  const units = useUnits();
   const unit = useQuery({ queryKey: ["daily-unit", id], queryFn: () => loadDailyUnit(id), staleTime: Infinity });
-  if (profile.isLoading || unit.isLoading) return <Loading />;
+  if (profile.isLoading || unit.isLoading || units.isLoading) return <Loading />;
   if (!unit.data) return <Page><Empty title="Unidad no encontrada" text="Vuelve a Inglés Cotidiano y elige otra unidad." /></Page>;
   const raw = profile.data?.level_daily;
   if (!(LEVELS as readonly string[]).includes(raw ?? ""))
@@ -44,6 +47,16 @@ function DailyUnitPage() {
         </Empty>
       </Page>
     );
+  const levelIds = DAILY_INDEX.filter((x) => x.level === unit.data!.level).sort((x, y) => x.order - y.order).map((x) => x.id);
+  const doneIds = (units.data ?? []).filter((x) => x.block === "daily" && x.status === "done").map((x) => x.topic);
+  if (!unitOpenInLevel({ id, unitLevel: unit.data.level, studentLevel: raw as Level, levelIds, doneIds }))
+    return (
+      <Page>
+        <Empty title="Unidad bloqueada" text="Las unidades se abren una tras otra: supera primero las anteriores de tu nivel.">
+          <Link to="/block/$block" params={{ block: "daily" }} className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground"><Lock className="h-4 w-4" /> Ver mis unidades</Link>
+        </Empty>
+      </Page>
+    );
   const pref = isDailyPreference(profile.data?.daily_context) ? profile.data.daily_context : "mixed";
   return <UnitView unit={unit.data} suggested={suggestedContext(pref, unit.data.order)} />;
 }
@@ -54,6 +67,7 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
   const row = useQuery({ queryKey: ["daily-row", u.id], queryFn: async () => { const r = await ensureDailyUnit(u); await qc.invalidateQueries({ queryKey: ["items"] }); return r; } });
   const [ctxSel, setCtxSel] = useState<DailyContext | null>(null);
   const [stepSel, setStepSel] = useState<number | null>(null);
+  const [reinforce, setReinforce] = useState(false);
 
   if (row.isLoading) return <Loading />;
   if (!row.data) return <Page><Empty title="No se pudo abrir la unidad" text="Inténtalo de nuevo en unos segundos." /></Page>;
@@ -69,8 +83,9 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
 
   async function save(patch: Partial<VariantState>, goTo?: number) {
     const marks = { ...vs.marks, ...patch.marks };
+    const missed = { ...vs.missed, ...patch.missed };
     const sums = Object.values(marks).reduce((a, m) => [a[0]! + (m?.[0] ?? 0), a[1]! + (m?.[1] ?? 0)], [0, 0]);
-    const nextVs: VariantState = { ...vs, ...patch, marks, correct: sums[0]!, total: sums[1]!, step: Math.max(vs.step, patch.step ?? 0) };
+    const nextVs: VariantState = { ...vs, ...patch, marks, missed, correct: sums[0]!, total: sums[1]!, step: Math.max(vs.step, patch.step ?? 0) };
     const content: DailyState = { daily: u.id, variants: { ...state.variants, [variant.context]: nextVs } };
     const p = unitProgress(content);
     await supabase
@@ -85,7 +100,29 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
     }
   }
 
-  const finishQuestions = (s: DailyStep, i: number) => (correct: number, total: number) => save({ step: i + 1, marks: { [s]: [correct, total] } }, i + 1);
+  const finishQuestions = (s: DailyStep, i: number) => (correct: number, total: number, missed: number[]) => save({ step: i + 1, marks: { [s]: [correct, total] }, missed: { [s]: missed } }, i + 1);
+  // Reinforcement round: only the questions failed at the first try (older progress without that detail repeats the whole step).
+  const QUESTION_STEPS = ["reading", "listening", "language"] as const;
+  const pending = QUESTION_STEPS.flatMap((st) => {
+    const items: DailyItem[] = variant[st].items;
+    const mark = vs.marks?.[st];
+    const idxs = vs.missed?.[st] ?? (mark && mark[0] < mark[1] ? items.map((_, i) => i) : []);
+    return idxs.filter((i) => items[i]).map((i) => ({ step: st, i, item: items[i]! }));
+  });
+  const score = variantScore(vs);
+  const passed = variantPassed(vs);
+  async function finishReinforce(_c: number, _t: number, still: number[]) {
+    const patch: Pick<VariantState, "marks" | "missed"> = { marks: {}, missed: {} };
+    for (const st of QUESTION_STEPS) {
+      const left = pending.filter((p, n) => p.step === st && still.includes(n)).map((p) => p.i);
+      const total = variant[st].items.length;
+      patch.marks![st] = [total - left.length, total];
+      patch.missed![st] = left;
+    }
+    setReinforce(false);
+    await save(patch);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   const log = (type: string) => (item: { prompt: string; options: string[]; answer: number }, picked: number) =>
     record({ unit_id: r.id, block: "daily", exercise_type: type, prompt: item.prompt, answer: item.options[picked] ?? "", expected: item.options[item.answer] ?? "", correct: picked === item.answer, score: picked === item.answer ? 100 : 0 });
 
@@ -110,7 +147,7 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
         })}
       </div>
 
-      <div className="sticky top-0 z-30 -mx-4 mb-5 bg-background/90 px-4 py-2 backdrop-blur">
+      <div className="sticky top-12 z-20 -mx-4 mb-5 bg-background/90 px-4 py-2 backdrop-blur">
         <ol className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1" aria-label="Pasos de la unidad">
           {DAILY_STEPS.map((s, i) => (
             <li key={s} className="shrink-0">
@@ -163,8 +200,8 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
           <section className="space-y-4">
             <div className="rounded-3xl bg-card p-5 shadow-soft">
               <h2 className="text-lg font-extrabold text-navy">Tus aciertos</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Preguntas de lectura, escucha y lengua acertadas a la primera.</p>
-              <p className="mt-3 text-3xl font-extrabold text-primary">{vs.correct} de {vs.total}</p>
+              <p className="mt-1 text-sm text-muted-foreground">Preguntas de lectura, escucha y lengua acertadas a la primera o recuperadas en el refuerzo.</p>
+              <p className="mt-3 text-3xl font-extrabold text-primary">{vs.correct} de {vs.total} <span className="text-base text-muted-foreground">· {score}%</span></p>
             </div>
             <div className="rounded-3xl bg-card p-5 shadow-soft">
               <h2 className="text-lg font-extrabold text-navy">Tu autoevaluación</h2>
@@ -172,16 +209,33 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
               {vs.draft && <p lang="en" className="mt-3 whitespace-pre-line rounded-2xl bg-muted p-3 text-sm"><span className="font-bold">Tu texto: </span>{vs.draft}</p>}
               {vs.turns && <p lang="en" className="mt-2 whitespace-pre-line rounded-2xl bg-muted p-3 text-sm"><span className="font-bold">Tu conversación: </span>{vs.turns.join(" / ")}</p>}
             </div>
-            <ExtraPractice block="daily" unitId={r.id} cards={[]} sentences={practiceSentences([variant.reading.text, variant.listening.transcript, variant.writing.model, variant.speaking.opening, variant.speaking.followup, variant.speaking.model])} sentenceCount={8} />
+            {!vs.done && !passed && !reinforce && (
+              <div className="space-y-3 rounded-3xl bg-sun-soft p-5 text-center">
+                <p className="text-lg font-extrabold text-navy">💪 Te has quedado en un {score}%</p>
+                <p className="text-sm text-navy">Para superar la situación necesitas un {PASS_MARK}%. Haz una ronda rápida con {pending.length === 1 ? "la pregunta que has fallado" : `las ${pending.length} preguntas que has fallado`} y recupera la nota.</p>
+                <button onClick={() => setReinforce(true)} className="h-12 rounded-full bg-primary px-6 font-bold text-primary-foreground">Ronda de refuerzo ({pending.length})</button>
+              </div>
+            )}
+            {!vs.done && !passed && reinforce && (
+              <div className="space-y-3">
+                <p className="rounded-2xl bg-sun-soft px-4 py-3 text-sm font-semibold text-navy">💪 Ronda de refuerzo: solo lo que has fallado. Cada acierto a la primera recupera nota.</p>
+                {pending.some((p) => p.step === "reading") && (
+                  <details className="rounded-2xl bg-card p-4 shadow-soft"><summary className="cursor-pointer font-bold text-primary">Ver el texto de lectura</summary><p lang="en" className="mt-2 whitespace-pre-line text-sm leading-relaxed">{variant.reading.text}</p></details>
+                )}
+                {pending.some((p) => p.step === "listening") && <AudioPlayer src={variant.listening.audio} label="Audio de la escucha" />}
+                <QuestionSet items={pending.map((p) => p.item)} onFirstTry={log("reinforce")} onDone={finishReinforce} doneLabel="Terminar el refuerzo" />
+              </div>
+            )}
+            {(vs.done || passed) && <ExtraPractice block="daily" unitId={r.id} cards={[]} sentences={practiceSentences([variant.reading.text, variant.listening.transcript, variant.writing.model, variant.speaking.opening, variant.speaking.followup, variant.speaking.model])} sentenceCount={8} />}
             {vs.done ? (
               <div className="rounded-3xl bg-mint-soft p-5 text-center">
                 <p className="font-extrabold text-navy">🏆 Situación completada</p>
-                <p className="mt-1 text-sm text-muted-foreground">Puedes practicar las otras dos situaciones o pasar a otra unidad.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Puedes practicar las otras dos situaciones o pasar a la siguiente unidad.</p>
                 <Link to="/block/$block" params={{ block: "daily" }} className="mt-3 inline-flex h-12 items-center rounded-full bg-primary px-6 font-bold text-primary-foreground">Volver a las unidades</Link>
               </div>
-            ) : (
+            ) : passed ? (
               <button onClick={() => save({ step: 6, done: true })} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground">Terminar esta situación</button>
-            )}
+            ) : null}
           </section>
         )}
       </div>
@@ -223,6 +277,7 @@ function WritingStep({ v, draft, onDone }: { v: DailyVariant; draft: string; onD
             <h2 className="mb-3 font-extrabold text-navy">Comprueba tu texto</h2>
             <Checklist items={v.writing.checks} />
           </div>
+          <TutorReview block="daily" kind="writing" task={v.writing.prompt} answer={text} model={v.writing.model} />
           <button onClick={() => onDone(text.trim())} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground">Continuar</button>
         </>
       )}
@@ -273,6 +328,7 @@ function SpeakingStep({ v, turns, onDone }: { v: DailyVariant; turns: [string, s
             <h2 className="mb-3 font-extrabold text-navy">Comprueba tu conversación</h2>
             <Checklist items={s.checks} />
           </div>
+          <TutorReview block="daily" kind="speaking" task={`${s.role}. A: ${s.opening} (${s.first}) A: ${s.followup} (${s.second})`} answer={`${t1.trim()}\n${t2.trim()}`} model={s.model} />
           <button onClick={() => onDone([t1.trim(), t2.trim()])} className="h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground">Continuar</button>
         </>
       )}

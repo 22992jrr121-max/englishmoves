@@ -57,6 +57,16 @@ describe("extra practice built from the unit's own content", () => {
     expect(checkLocal("Hello I am Ana", order.answer)).toBe(true);
   });
 
+  it("can start by recognising each word in Spanish before producing it in English", () => {
+    const q = buildPractice({ cards, sentences: [], perRound: 4, kindsPerCard: 1, recognise: true }, rnd);
+    expect(q).toHaveLength(8);
+    for (const x of q.slice(0, 4)) {
+      expect(x.ex.section).toContain("del inglés al español");
+      expect(x.ex.options).toContain(x.ex.answer);
+      expect(cards.find((c) => c.term === x.ex.prompt)?.meaning).toBe(x.ex.answer);
+    }
+    expect(q.slice(4).every((x) => !x.ex.section.includes("del inglés al español"))).toBe(true);
+  });
   it("asks a failed question again, but not for ever", () => {
     const q = { id: 1 };
     let queue = [q];

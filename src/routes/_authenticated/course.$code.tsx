@@ -3,14 +3,15 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Page, Loading, Empty } from "@/components/Page";
+import { Page, Loading, Empty, Reveal } from "@/components/Page";
 import { FlashCards } from "@/components/lesson";
 import { ListenButton, ReadAloud } from "@/components/audio";
 import { CourseExerciseCard, SpeechPlayer } from "@/components/course";
 import { ExtraPractice } from "@/components/ExtraPractice";
 import { practiceSentences, requeue } from "@/lib/practice";
+import { PASS_MARK, openInOrder, passes, progressiveVocab, recoveredScore, sectionPassed } from "@/lib/guided";
 import { ensureCourseUnit, useItems, useProfile, useRecordAttempt, useUnits } from "@/lib/data";
-import { loadCourseUnit, type CourseSection, type CourseState, type CourseUnit } from "@/lib/course";
+import { loadCourseUnit, type CourseExercise, type CourseSection, type CourseState, type CourseUnit } from "@/lib/course";
 import { normalize, unitUnlocked } from "@/lib/learning";
 import { cn } from "@/lib/utils";
 
@@ -50,14 +51,20 @@ function UnitView({ unit: c }: { unit: CourseUnit }) {
   if (!row.data) return <Page><Empty title="No se pudo abrir la unidad" text="Inténtalo de nuevo en unos segundos." /></Page>;
   const r = row.data;
   const state = (r.content as unknown as CourseState) ?? { course: c.id, done: [], scores: {} };
-  const current = sel ?? sections.find((s) => !state.done.includes(s.key))?.key ?? sections[0]!.key;
+  // Guided mode: a section opens only when the ones before it are passed (70 %); a finished unit stays fully open.
+  const unitDone = r.status === "done";
+  const keys = sections.map((s) => s.key);
+  const isPassed = (k: string) => unitDone || sectionPassed(state, k);
+  const passedKeys = keys.filter(isPassed);
+  const firstPending = sections.find((s) => !isPassed(s.key))?.key ?? sections[0]!.key;
+  const current = sel && openInOrder(keys, passedKeys, sel) ? sel : firstPending;
   const section = sections.find((s) => s.key === current)!;
   const unitItems = (items.data ?? []).filter((i) => i.unit_id === r.id);
 
   async function finishSection(key: string, score: number | null) {
     const done = Array.from(new Set([...state.done, key]));
     const scores = { ...state.scores, ...(score === null ? {} : { [key]: score }) };
-    const all = sections.every((s) => done.includes(s.key));
+    const all = unitDone || sections.every((s) => sectionPassed({ done, scores }, s.key));
     const vals = Object.values(scores);
     const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 100;
     await supabase
@@ -66,7 +73,7 @@ function UnitView({ unit: c }: { unit: CourseUnit }) {
       .eq("id", r.id);
     await qc.invalidateQueries({ queryKey: ["course-row", c.id] });
     qc.invalidateQueries({ queryKey: ["units"] });
-    const next = sections.find((s) => !done.includes(s.key));
+    const next = sections.find((s) => !sectionPassed({ done, scores }, s.key));
     setSel(next?.key ?? key);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -82,7 +89,7 @@ function UnitView({ unit: c }: { unit: CourseUnit }) {
     record({ unit_id: r.id, block: "general", item_id: it?.id, exercise_type: format, prompt, answer, expected, correct, score: correct ? 100 : 0, currentMastery: it?.mastery, itemAttempts: it?.attempts, itemCorrect: it?.correct });
   }
 
-  const allDone = sections.every((s) => state.done.includes(s.key));
+  const allDone = sections.every((s) => isPassed(s.key));
 
   return (
     <Page>
@@ -93,14 +100,17 @@ function UnitView({ unit: c }: { unit: CourseUnit }) {
         <p className="mt-1 text-sm text-muted-foreground">🎯 {c.objective}</p>
       </div>
 
-      <div className="sticky top-0 z-30 -mx-4 mb-5 bg-background/90 px-4 py-2 backdrop-blur">
+      <div className="sticky top-12 z-20 -mx-4 mb-5 bg-background/90 px-4 py-2 backdrop-blur">
         <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1">
-          {sections.map((s) => (
-            <button key={s.key} onClick={() => setSel(s.key)} className={cn("flex h-10 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold transition sm:text-sm", current === s.key ? "bg-card text-navy shadow-soft" : "text-muted-foreground")}>
-              {state.done.includes(s.key) && <CheckCircle2 className="h-3.5 w-3.5 text-success" />}
-              {s.key === "phrasal_verbs" ? "Phrasal verbs" : s.title}
-            </button>
-          ))}
+          {sections.map((s) => {
+            const open = openInOrder(keys, passedKeys, s.key);
+            return (
+              <button key={s.key} disabled={!open} onClick={() => setSel(s.key)} aria-current={current === s.key ? "step" : undefined} className={cn("flex h-10 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold transition disabled:opacity-50 sm:text-sm", current === s.key ? "bg-card text-navy shadow-soft" : "text-muted-foreground")}>
+                {isPassed(s.key) ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : !open ? <Lock className="h-3 w-3" /> : null}
+                {s.key === "phrasal_verbs" ? "Phrasal verbs" : s.title}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -116,7 +126,7 @@ function UnitView({ unit: c }: { unit: CourseUnit }) {
           section={section}
           unit={c}
           unitId={r.id}
-          isDone={state.done.includes(section.key)}
+          isDone={isPassed(section.key)}
           onCard={markCard}
           onAnswer={onAnswer}
           onFinish={(score) => finishSection(section.key, score)}
@@ -136,17 +146,24 @@ function SectionView({ section: s, unit, unitId, isDone, onCard, onAnswer, onFin
   onAnswer: (prompt: string, expected: string, format: string, answer: string, correct: boolean) => void;
   onFinish: (score: number | null) => void;
 }) {
-  const exs = unit.exercises.filter((e) => e.section === s.key);
-  const [phase, setPhase] = useState<"learn" | "practice" | "end">("learn");
-  const [idx, setIdx] = useState(0);
-  // Failed questions are asked again at the end of the section; only first tries count for the score.
-  const [queue, setQueue] = useState(exs);
-  const [answered, setAnswered] = useState(false);
-  const [graded, setGraded] = useState<boolean[]>([]);
+  const raw = unit.exercises.filter((e) => e.section === s.key);
+  // Vocabulary and phrasal verbs go from recognising (English → Spanish) to producing (Spanish → English).
+  const exs = s.key === "vocabulary" || s.key === "phrasal_verbs" ? progressiveVocab(raw, s.items ?? []) : raw;
+  const [phase, setPhase] = useState<"learn" | "practice" | "end" | "reinforce">("learn");
+  const [run, setRun] = useState(0);
+  // Only first tries count for the mark; a failed question is recovered when answered right in the reinforcement round.
+  const [graded, setGraded] = useState(0);
+  const [missed, setMissed] = useState<string[]>([]);
   const topics = s.additional_topics ?? [];
-  const ex = queue[idx];
-  const repeat = idx >= exs.length;
-  const score = graded.length ? Math.round((graded.filter(Boolean).length / graded.length) * 100) : null;
+  const score = graded ? recoveredScore(graded, missed.length) : null;
+  const pass = passes(score);
+  const support = (
+    <>
+      {s.key === "listening" && s.script && <SpeechPlayer text={s.script} rate={s.tts?.rate ?? 0.9} reps={s.tts?.repetitions ?? 2} label="Audio de la sección" />}
+      {s.key === "reading" && s.text && <details className="rounded-2xl bg-card p-4 shadow-soft"><summary className="cursor-pointer font-bold text-primary">Ver el texto</summary><p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{s.text}</p></details>}
+    </>
+  );
+  const runner = { criteria: s.success_criteria ?? [], range: s.word_range, topicTitle: (id: string) => topics.find((t) => t.id === id)?.title };
 
   return (
     <div className="space-y-5">
@@ -198,56 +215,74 @@ function SectionView({ section: s, unit, unitId, isDone, onCard, onAnswer, onFin
         </>
       )}
 
-      {phase === "practice" && ex && (
+      {phase === "practice" && (
         <div className="space-y-4">
-          {s.key === "listening" && s.script && <SpeechPlayer text={s.script} rate={s.tts?.rate ?? 0.9} reps={s.tts?.repetitions ?? 2} label="Audio de la sección" />}
-          {s.key === "reading" && s.text && <details className="rounded-2xl bg-card p-4 shadow-soft"><summary className="cursor-pointer font-bold text-primary">Ver el texto</summary><p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{s.text}</p></details>}
-          <div className="flex items-center gap-3">
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-mint transition-all" style={{ width: `${(idx / queue.length) * 100}%` }} /></div>
-            <span className="text-xs font-bold text-muted-foreground">{idx + 1}/{queue.length}</span>
-          </div>
-          <div className="rounded-3xl border bg-card p-5 shadow-soft">
-            {ex.topic_id && <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">{topics.find((t) => t.id === ex.topic_id)?.title}</p>}
-            {repeat && <p className="mb-3 rounded-2xl bg-sun-soft px-3 py-2 text-sm font-semibold text-navy">🔁 Otra vez: esta la fallaste antes.</p>}
-            <CourseExerciseCard
-              key={`${ex.id}-${idx}`}
-              ex={ex}
-              criteria={s.success_criteria ?? []}
-              range={s.word_range}
-              onDone={(answer, correct) => {
-                setAnswered(true);
-                if (correct !== null) {
-                  if (!repeat) setGraded((g) => [...g, correct]);
-                  setQueue((q) => requeue(q, ex, correct));
-                  onAnswer(ex.prompt, ex.answer ?? "", ex.format, answer, correct);
-                }
-              }}
-            />
-            {answered && (
-              <button onClick={() => { setAnswered(false); if (idx + 1 >= queue.length) setPhase("end"); else setIdx(idx + 1); }} className="mt-4 h-14 w-full rounded-full bg-navy text-base font-bold text-navy-foreground">
-                {idx + 1 === queue.length ? "Terminar sección" : "Siguiente"}
-              </button>
-            )}
+          {support}
+          <Runner
+            key={run}
+            {...runner}
+            list={exs}
+            repeatFailed
+            endLabel="Terminar sección"
+            onAnswer={(ex, answer, correct, first) => {
+              if (first) {
+                setGraded((g) => g + 1);
+                if (!correct) setMissed((m) => [...m, ex.id]);
+              }
+              onAnswer(ex.prompt, ex.answer ?? "", ex.format, answer, correct);
+            }}
+            onEnd={() => setPhase("end")}
+          />
+        </div>
+      )}
+
+      {phase === "reinforce" && (
+        <div className="space-y-4">
+          <p className="rounded-2xl bg-sun-soft px-4 py-3 text-sm font-semibold text-navy">💪 Ronda de refuerzo: solo lo que has fallado. Cada acierto recupera nota.</p>
+          {support}
+          <Runner
+            key={run}
+            {...runner}
+            list={exs.filter((e) => missed.includes(e.id))}
+            endLabel="Terminar el refuerzo"
+            onAnswer={(ex, answer, correct) => {
+              if (correct) setMissed((m) => m.filter((id) => id !== ex.id));
+              onAnswer(ex.prompt, ex.answer ?? "", ex.format, answer, correct);
+            }}
+            onEnd={() => setPhase("end")}
+          />
+        </div>
+      )}
+
+      {phase === "end" && !pass && (
+        <div className="space-y-4 rounded-3xl bg-sun-soft p-6 text-center">
+          <p className="text-4xl">💪</p>
+          <p className="text-xl font-extrabold text-navy">Te has quedado en un {score}%</p>
+          <p className="text-sm text-navy">Para superar esta sección necesitas un {PASS_MARK}%. Haz una ronda rápida con {missed.length === 1 ? "la pregunta que has fallado" : `las ${missed.length} preguntas que has fallado`} y recupera la nota.</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+            <button onClick={() => { setRun((n) => n + 1); setPhase("reinforce"); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="h-12 rounded-full bg-primary px-6 font-bold text-primary-foreground">Ronda de refuerzo ({missed.length})</button>
+            <button onClick={() => { setRun((n) => n + 1); setGraded(0); setMissed([]); setPhase("learn"); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="h-12 rounded-full bg-card px-6 font-bold">Volver a la explicación</button>
           </div>
         </div>
       )}
 
-      {phase === "end" && (
+      {phase === "end" && pass && (
         <div className="space-y-4 rounded-3xl bg-mint-soft p-6 text-center">
           <p className="text-4xl">🎉</p>
-          <p className="text-xl font-extrabold text-navy">¡{s.key === "phrasal_verbs" ? "Phrasal verbs" : s.title} terminado!</p>
-          {score !== null && <p className="text-muted-foreground">Aciertos: {score}%</p>}
+          <p className="text-xl font-extrabold text-navy">¡{s.key === "phrasal_verbs" ? "Phrasal verbs" : s.title} superado!</p>
+          {score !== null && <p className="text-muted-foreground">Nota: {score}%{missed.length ? ` · ${missed.length} por repasar` : ""}</p>}
           {s.key === "listening" && s.script && (
             <details className="rounded-2xl bg-card p-4 text-left"><summary className="cursor-pointer font-bold text-primary">Ver el guion</summary><p className="mt-2 text-sm leading-relaxed">{s.script}</p></details>
           )}
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             <button onClick={() => onFinish(score)} className="h-12 rounded-full bg-primary px-6 font-bold text-primary-foreground">Continuar</button>
-            <button onClick={() => { setIdx(0); setGraded([]); setQueue(exs); setAnswered(false); setPhase("practice"); }} className="h-12 rounded-full bg-card px-6 font-bold">Repetir</button>
+            {missed.length > 0 && <button onClick={() => { setRun((n) => n + 1); setPhase("reinforce"); }} className="h-12 rounded-full bg-card px-6 font-bold">Repasar mis fallos ({missed.length})</button>}
+            <button onClick={() => { setRun((n) => n + 1); setGraded(0); setMissed([]); setPhase("practice"); }} className="h-12 rounded-full bg-card px-6 font-bold">Repetir</button>
           </div>
         </div>
       )}
 
-      {phase === "end" && s.items?.length ? (
+      {phase === "end" && pass && s.items?.length ? (
         <ExtraPractice
           block="general"
           unitId={unitId}
@@ -258,6 +293,57 @@ function SectionView({ section: s, unit, unitId, isDone, onCard, onAnswer, onFin
         />
       ) : null}
     </div>
+  );
+}
+
+/** Runs a list of exercises one by one. With `repeatFailed`, a failed question comes back at the end (it does not change the mark). */
+function Runner({ list, repeatFailed, criteria, range, topicTitle, endLabel, onAnswer, onEnd }: {
+  list: CourseExercise[];
+  repeatFailed?: boolean;
+  criteria: string[];
+  range: string | undefined;
+  topicTitle: (id: string) => string | undefined;
+  endLabel: string;
+  onAnswer: (ex: CourseExercise, answer: string, correct: boolean, firstTry: boolean) => void;
+  onEnd: () => void;
+}) {
+  const [queue, setQueue] = useState(list);
+  const [idx, setIdx] = useState(0);
+  const [answered, setAnswered] = useState(false);
+  const [size] = useState(list.length);
+  const ex = queue[idx];
+  if (!ex) return null;
+  const repeat = idx >= size;
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-mint transition-all" style={{ width: `${(idx / queue.length) * 100}%` }} /></div>
+        <span className="text-xs font-bold text-muted-foreground">{idx + 1}/{queue.length}</span>
+      </div>
+      <div className="rounded-3xl border bg-card p-5 shadow-soft">
+        {ex.topic_id && <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">{topicTitle(ex.topic_id)}</p>}
+        {repeat && <p className="mb-3 rounded-2xl bg-sun-soft px-3 py-2 text-sm font-semibold text-navy">🔁 Otra vez: esta la fallaste antes.</p>}
+        <CourseExerciseCard
+          key={`${ex.id}-${idx}`}
+          ex={ex}
+          criteria={criteria}
+          range={range}
+          onDone={(answer, correct) => {
+            setAnswered(true);
+            if (correct === null) return;
+            if (repeatFailed) setQueue((q) => requeue(q, ex, correct));
+            onAnswer(ex, answer, correct, !repeat);
+          }}
+        />
+        {answered && (
+          <Reveal>
+            <button onClick={() => { setAnswered(false); if (idx + 1 >= queue.length) onEnd(); else setIdx(idx + 1); }} className="mt-4 h-14 w-full rounded-full bg-navy text-base font-bold text-navy-foreground">
+              {idx + 1 === queue.length ? endLabel : "Siguiente"}
+            </button>
+          </Reveal>
+        )}
+      </div>
+    </>
   );
 }
 
