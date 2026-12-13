@@ -5,7 +5,8 @@ import { useMutation } from "@tanstack/react-query";
 import { Lightbulb, Loader2, Send, X } from "lucide-react";
 import { askTutor } from "@/lib/ai.functions";
 import { BLOCKS, type Block } from "@/lib/learning";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { SaveNoteButton } from "./NotesFab";
 
 type Turn = { role: "user" | "assistant"; text: string };
@@ -55,7 +56,9 @@ export function TutorFab({ block }: { block: Block }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const ask = useServerFn(askTutor);
 
   const send = useMutation({
@@ -74,8 +77,27 @@ export function TutorFab({ block }: { block: Block }) {
     setOpen(false);
   }, [path]);
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    const scroll = scrollRef.current;
+    if (scroll) scroll.scrollTop = scroll.scrollHeight;
   }, [turns, send.isPending]);
+
+  useEffect(() => {
+    if (!open) return;
+    const viewport = window.visualViewport;
+    const update = () => {
+      panelRef.current?.style.setProperty("--tutor-height", `${viewport?.height ?? window.innerHeight}px`);
+      panelRef.current?.style.setProperty("--tutor-top", `${viewport?.offsetTop ?? 0}px`);
+    };
+    update();
+    viewport?.addEventListener("resize", update);
+    viewport?.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      viewport?.removeEventListener("resize", update);
+      viewport?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [open]);
 
   if (!isExerciseScreen(path)) return null;
 
@@ -99,7 +121,7 @@ export function TutorFab({ block }: { block: Block }) {
 
   return (
     <>
-      <button
+      <Button
         onMouseDown={(e) => e.preventDefault()}
         onClick={toggle}
         aria-label="Abrir el tutor de dudas"
@@ -107,23 +129,23 @@ export function TutorFab({ block }: { block: Block }) {
       >
         <Lightbulb className="h-5 w-5 text-sun" />
         <span className="hidden rotate-180 [writing-mode:vertical-rl] sm:inline">Dudas</span>
-      </button>
-      <aside
-        className={cn(
-          "fixed right-0 top-0 z-50 flex h-dvh w-[min(24rem,100vw)] flex-col border-l bg-card shadow-float transition-transform duration-300",
-          open ? "translate-x-0" : "invisible translate-x-full",
-        )}
-        aria-hidden={!open}
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+      <SheetContent
+        ref={panelRef}
+        className="top-[var(--tutor-top,0px)] bottom-auto flex h-[var(--tutor-height,100dvh)] max-h-dvh w-[min(24rem,calc(100vw-0.75rem))] min-h-0 flex-col gap-0 overflow-hidden border-l bg-card p-0 shadow-float sm:max-w-none [&>button]:hidden"
+        onOpenAutoFocus={(e) => { e.preventDefault(); closeRef.current?.focus(); }}
+        onCloseAutoFocus={(e) => { e.preventDefault(); document.querySelector<HTMLButtonElement>('[aria-label="Abrir el tutor de dudas"]')?.focus(); }}
       >
-        <div className="flex items-center justify-between border-b p-4">
+        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 font-extrabold text-navy"><Lightbulb className="h-5 w-5 shrink-0 text-primary" /> Tutor de dudas</p>
-            <p className="truncate text-xs text-muted-foreground">{BLOCKS[block].name} · sobre el ejercicio que tienes abierto</p>
+            <SheetTitle className="flex items-center gap-2 text-base font-extrabold text-navy"><Lightbulb className="h-5 w-5 shrink-0 text-primary" /> Tutor de dudas</SheetTitle>
+            <SheetDescription className="truncate text-xs text-muted-foreground">{BLOCKS[block].name} · sobre el ejercicio que tienes abierto</SheetDescription>
           </div>
-          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="shrink-0 rounded-full p-2 hover:bg-muted"><X className="h-5 w-5" /></button>
+          <Button ref={closeRef} variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Cerrar tutor de dudas" className="h-11 w-11 shrink-0 rounded-full"><X className="h-5 w-5" /></Button>
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        <div ref={scrollRef} role="log" aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 [overflow-wrap:anywhere]">
           {turns.length === 0 && (
             <p className="rounded-2xl bg-cobalt-soft p-3 text-sm text-navy">
               Pregúntame una palabra que no entiendas o por qué se usa una cosa y no otra. Ya veo el ejercicio que tienes delante, no hace falta que lo copies.
@@ -146,28 +168,28 @@ export function TutorFab({ block }: { block: Block }) {
           )}
           {send.isPending && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Pensando…</p>}
           {error && <p role="alert" className="rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive">{error}</p>}
-          <div ref={endRef} />
         </div>
 
-        <div className="space-y-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="shrink-0 space-y-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex gap-1.5 overflow-x-auto overscroll-contain pb-1">
             {picked && (
-              <button onClick={() => submit(`¿Qué significa «${picked}» aquí?`)} className="max-w-full truncate rounded-full bg-sun px-3 py-1.5 text-xs font-bold text-sun-foreground">
+              <Button onClick={() => submit(`¿Qué significa «${picked}» aquí?`)} className="max-w-full shrink-0 truncate rounded-full bg-sun px-3 py-1.5 text-xs font-bold text-sun-foreground">
                 ¿Qué significa «{picked}»?
-              </button>
+              </Button>
             )}
             {QUICK.map((q) => (
-              <button
+              <Button
                 key={q.label}
                 onClick={() => {
                   if (q.ask) return submit(q.ask);
                   setText(q.fill ?? "");
                   inputRef.current?.focus();
                 }}
-                className="rounded-full border bg-background px-3 py-1.5 text-xs font-bold text-navy hover:bg-muted"
+                variant="outline"
+                className="shrink-0 rounded-full border bg-background px-3 py-1.5 text-xs font-bold text-navy hover:bg-muted"
               >
                 {q.label}
-              </button>
+              </Button>
             ))}
           </div>
           <form
@@ -190,14 +212,15 @@ export function TutorFab({ block }: { block: Block }) {
               rows={2}
               maxLength={500}
               placeholder="Escribe tu duda…"
-              className="min-w-0 flex-1 resize-none rounded-2xl border-2 bg-background p-3 text-sm outline-hidden focus:border-primary"
+              className="min-w-0 flex-1 resize-none rounded-2xl border-2 bg-background p-3 text-base outline-hidden focus:border-primary"
             />
-            <button type="submit" disabled={!text.trim() || send.isPending} aria-label="Enviar duda" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50">
+            <Button type="submit" disabled={!text.trim() || send.isPending} aria-label="Enviar duda" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50">
               <Send className="h-4 w-4" />
-            </button>
+            </Button>
           </form>
         </div>
-      </aside>
+      </SheetContent>
+      </Sheet>
     </>
   );
 }

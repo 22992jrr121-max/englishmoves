@@ -21,3 +21,8 @@
 - [x] Cotidiano = static "Vida cotidiana" package: 36 units, 3 situations each, recorded audio, context preference
 - [x] Cotidiano placement test (reading + listening) and level exam with AI-marked writing and conversation
 - [ ] Trabajo as a static catalogue by professional area (waits on Jessica's content package)
+
+## Mobile audio and doubts tutor
+- [ ] Reliable on-device pronunciation with visible errors and shared text playback
+- [ ] Tutor close button and input stay visible; replies scroll inside the panel
+- [ ] Tests and signed-in mobile verification

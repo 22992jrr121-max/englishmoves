@@ -37,3 +37,6 @@
 - Access is by permission: an account needs a role in `user_roles` (`admin` or `student`, checked with `has_role`; never stored on `profiles`). `allowed_emails` (admin-only RLS; holds name, phone, note) is the list; triggers on `auth.users` grant `student` only to a verified email on it.
 - Every server entry point enforces access itself: server functions use `requireAccess`/`requireAdmin` from `src/lib/access-middleware.ts` (not bare `requireSupabaseAuth`), and `verifyAccessToken` (chat route, live relay) returns null without a role. The `_authenticated` layout only shows the no-access screen.
 - Admin actions live in `src/lib/admin.functions.ts`: `requireAdmin` first, then the admin client only to read account state and grant or remove the `student` role. Pure access rules are in `src/lib/access.ts`, tested in `src/test/access.test.ts`.
+
+- All device-voice playback uses `speakEnglish` without awaiting voices before the first utterance — mobile browsers require playback to remain inside the user gesture.
+- The doubts tutor uses the shared accessible Sheet and follows the visual viewport; only its message list scrolls — keyboard and long replies must not hide the close control.

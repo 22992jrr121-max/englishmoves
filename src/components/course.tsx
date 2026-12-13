@@ -4,38 +4,42 @@ import { checkCourseAnswer } from "@/lib/learning";
 import type { CourseExercise } from "@/lib/course";
 import { ListenButton } from "./audio";
 import { cn } from "@/lib/utils";
+import { speakEnglish, stopSpeaking } from "@/lib/speech";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 /** Device voice (en-GB preferred), limited number of plays, with pause/resume. */
 export function SpeechPlayer({ text, rate = 0.9, reps = 2, label = "Escuchar" }: { text: string; rate?: number; reps?: number; label?: string }) {
   const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
   const [plays, setPlays] = useState(0);
-  useEffect(() => () => { if (typeof window !== "undefined") window.speechSynthesis?.cancel(); }, []);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; stopSpeaking(); }; }, []);
   const left = reps - plays;
 
   function play() {
     const ss = window.speechSynthesis;
-    if (!ss) return;
+    if (!ss) { toast.error("Este navegador no permite reproducir la voz. Prueba en Safari o Chrome."); return; }
     if (state === "playing") { ss.pause(); setState("paused"); return; }
     if (state === "paused") { ss.resume(); setState("playing"); return; }
     if (left <= 0) return;
-    ss.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-GB";
-    u.rate = rate;
-    const vs = ss.getVoices();
-    const v = vs.find((x) => x.lang === "en-GB") ?? vs.find((x) => x.lang.startsWith("en"));
-    if (v) u.voice = v;
-    u.onend = () => { setState("idle"); setPlays((p) => p + 1); };
-    u.onerror = () => setState("idle");
-    ss.speak(u);
     setState("playing");
+    void speakEnglish(text, {
+      accent: "GB",
+      rate,
+      onEnd: (completed) => {
+        if (!alive.current) return;
+        setState("idle");
+        if (completed) setPlays((p) => p + 1);
+      },
+      onError: (message) => { if (alive.current) toast.error(message); },
+    });
   }
 
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-cobalt-soft p-3">
-      <button onClick={play} disabled={left <= 0 && state === "idle"} aria-label={label} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40">
+      <Button onClick={play} disabled={left <= 0 && state === "idle"} aria-label={label} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40">
         {state === "playing" ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
-      </button>
+      </Button>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold text-navy">{label}</p>
         <p className="text-xs text-muted-foreground">{left > 0 ? `Te quedan ${left} de ${reps} escuchas` : "Ya has escuchado el audio dos veces"}</p>

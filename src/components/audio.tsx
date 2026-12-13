@@ -3,6 +3,8 @@ import { Mic, MicOff, RotateCcw, Square, Volume2, AlertTriangle, ThumbsUp, Repea
 import { pronunciationScore } from "@/lib/learning";
 import { listenEnglish, recognitionSupported, speakEnglish, stopSpeaking } from "@/lib/speech";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 /** Big, thumb-friendly "listen" button. Uses the best English voice of the device (free, no AI). */
 export function ListenButton({
@@ -35,14 +37,14 @@ export function ListenButton({
       return;
     }
     setPlaying(true);
-    void speakEnglish(text, { onEnd: () => alive.current && setPlaying(false), ...(accent ? { accent } : {}) }).then((ok) => {
+    void speakEnglish(text, { onEnd: () => alive.current && setPlaying(false), onError: (message) => { if (alive.current) toast.error(message); }, ...(accent ? { accent } : {}) }).then((ok) => {
       if (!ok && alive.current) setPlaying(false);
     });
   }
 
   const dims = size === "sm" ? "h-9 w-9" : size === "lg" ? "h-14 w-14" : "h-11 w-11";
   return (
-    <button
+    <Button
       type="button"
       onClick={play}
       aria-label={label ?? `Escuchar: ${text}`}
@@ -55,7 +57,7 @@ export function ListenButton({
     >
       <Volume2 className={cn("h-5 w-5", playing && "animate-pulse")} />
       {label && <span>{label}</span>}
-    </button>
+    </Button>
   );
 }
 

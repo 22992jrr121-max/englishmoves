@@ -9,37 +9,32 @@ export function pickEnglishVoice(voices: SpeechSynthesisVoice[], accent: "US" | 
   const rank = (v: SpeechSynthesisVoice) => {
     const i = PREFERRED.findIndex((re) => re.test(v.name));
     const quality = i < 0 ? PREFERRED.length : i;
-    const [first, second] = accent === "GB" ? [/en[-_]GB/i, /en[-_]US/i] : [/en[-_]US/i, /en[-_]GB/i];
-    const place = first!.test(v.lang) ? 0 : second!.test(v.lang) ? 1 : 2;
+    const first = accent === "GB" ? /en[-_]GB/i : /en[-_]US/i;
+    const second = accent === "GB" ? /en[-_]US/i : /en[-_]GB/i;
+    const place = first.test(v.lang) ? 0 : second.test(v.lang) ? 1 : 2;
     // Asked for British: the accent decides first, then the quality of the voice.
     return accent === "GB" ? place * 100 + quality : quality * 10 + place;
   };
   return [...en].sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }
 
-function loadVoices(): Promise<SpeechSynthesisVoice[]> {
-  const ss = window.speechSynthesis;
-  const now = ss.getVoices();
-  if (now.length) return Promise.resolve(now);
-  return new Promise((resolve) => {
-    const done = () => resolve(ss.getVoices());
-    ss.addEventListener("voiceschanged", done, { once: true });
-    window.setTimeout(done, 700);
-  });
-}
-
 let token = 0;
-let currentEnd: (() => void) | undefined;
+let currentEnd: ((completed: boolean) => void) | undefined;
+// Keep the utterance alive: some mobile engines lose callbacks if it is collected.
+let currentUtterance: SpeechSynthesisUtterance | undefined;
+let startTimer: number | undefined;
 
-/** Tells whoever was speaking that it has stopped (finished, stopped or replaced by another button). */
-function release() {
+function release(completed = false) {
+  if (startTimer !== undefined) window.clearTimeout(startTimer);
+  startTimer = undefined;
+  currentUtterance = undefined;
   const end = currentEnd;
   currentEnd = undefined;
-  end?.();
+  end?.(completed);
 }
 
 export function canSpeak() {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
+  return typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 }
 
 export function stopSpeaking() {
@@ -48,40 +43,75 @@ export function stopSpeaking() {
   if (canSpeak()) window.speechSynthesis.cancel();
 }
 
-/** Reads English text aloud sentence by sentence (long single utterances get cut off on some browsers). */
-export async function speakEnglish(text: string, opts: { rate?: number; onEnd?: () => void; accent?: "US" | "GB" } = {}) {
+type SpeakOptions = {
+  rate?: number;
+  onStart?: () => void;
+  onEnd?: (completed: boolean) => void;
+  onError?: (message: string) => void;
+  accent?: "US" | "GB";
+};
+
+/** Start synchronously inside the tap, even before voiceschanged (required by mobile browsers). */
+export async function speakEnglish(text: string, opts: SpeakOptions = {}) {
   if (!canSpeak()) {
-    opts.onEnd?.();
+    opts.onError?.("Este navegador no permite reproducir la voz. Prueba a abrir English Moves en Safari o Chrome.");
+    opts.onEnd?.(false);
     return false;
   }
   const ss = window.speechSynthesis;
   const mine = ++token;
   release();
   currentEnd = opts.onEnd;
-  ss.cancel();
-  const voice = pickEnglishVoice(await loadVoices(), opts.accent ?? "US");
-  if (mine !== token) return false;
-  const parts = text.replace(/\s+/g, " ").match(/[^.!?…]+[.!?…]*\s*/g)?.map((p) => p.trim()).filter(Boolean) ?? [text];
+  const parts = text.replace(/\s+/g, " ").match(/[^.!?…]+[.!?…]*\s*/g)?.map((p) => p.trim()).filter(Boolean) ?? [];
   let i = 0;
+  let failed = false;
+  const fail = () => {
+    if (mine !== token || failed) return;
+    failed = true;
+    token++;
+    release();
+    ss.cancel();
+    opts.onError?.("No se ha podido iniciar el sonido. Comprueba el volumen multimedia y vuelve a pulsar Escuchar.");
+  };
   const next = () => {
     if (mine !== token) return;
     const part = parts[i++];
     if (!part) {
-      release();
+      release(true);
       return;
     }
+    // Use available voices without awaiting: lang lets the device choose when the list is still empty.
+    const voice = pickEnglishVoice(ss.getVoices(), opts.accent ?? "US");
     const u = new SpeechSynthesisUtterance(part);
+    currentUtterance = u;
     u.lang = voice?.lang ?? (opts.accent === "GB" ? "en-GB" : "en-US");
     if (voice) u.voice = voice;
     u.rate = opts.rate ?? 0.95;
-    u.onend = next;
-    u.onerror = () => {
-      if (mine === token) release();
+    u.onstart = () => {
+      if (mine !== token) return;
+      if (startTimer !== undefined) window.clearTimeout(startTimer);
+      startTimer = undefined;
+      opts.onStart?.();
     };
-    ss.speak(u);
+    u.onend = () => {
+      if (mine !== token) return;
+      if (startTimer !== undefined) window.clearTimeout(startTimer);
+      startTimer = undefined;
+      try { next(); } catch { fail(); }
+    };
+    u.onerror = fail;
+    startTimer = window.setTimeout(fail, 8000);
+    ss.speak(currentUtterance);
   };
-  next();
-  return true;
+  try {
+    ss.cancel();
+    if (ss.paused) ss.resume();
+    next();
+    return !failed;
+  } catch {
+    fail();
+    return false;
+  }
 }
 
 type Recognition = {
