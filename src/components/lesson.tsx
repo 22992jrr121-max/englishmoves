@@ -135,7 +135,7 @@ export function ExerciseCard({
       ) : ex.type === "order_words" ? null : (
         <div className="flex items-start gap-3">
           <p className="min-w-0 flex-1 text-xl font-bold leading-snug text-navy">{ex.prompt}</p>
-          {ex.type !== "translate" && <ListenButton text={ex.prompt.replace(/_{2,}/g, "blank")} size="sm" />}
+          {ex.type !== "translate" && !ex.silent && <ListenButton text={ex.prompt.replace(/_{2,}/g, "blank")} size="sm" />}
         </div>
       )}
 

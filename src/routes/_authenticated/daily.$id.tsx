@@ -1,3 +1,5 @@
+import { ExtraPractice } from "@/components/ExtraPractice";
+import { practiceSentences } from "@/lib/practice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -170,6 +172,7 @@ function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyCon
               {vs.draft && <p lang="en" className="mt-3 whitespace-pre-line rounded-2xl bg-muted p-3 text-sm"><span className="font-bold">Tu texto: </span>{vs.draft}</p>}
               {vs.turns && <p lang="en" className="mt-2 whitespace-pre-line rounded-2xl bg-muted p-3 text-sm"><span className="font-bold">Tu conversación: </span>{vs.turns.join(" / ")}</p>}
             </div>
+            <ExtraPractice block="daily" unitId={r.id} cards={[]} sentences={practiceSentences([variant.reading.text, variant.listening.transcript, variant.writing.model, variant.speaking.opening, variant.speaking.followup, variant.speaking.model])} sentenceCount={8} />
             {vs.done ? (
               <div className="rounded-3xl bg-mint-soft p-5 text-center">
                 <p className="font-extrabold text-navy">🏆 Situación completada</p>

@@ -1,3 +1,5 @@
+import { ExtraPractice } from "@/components/ExtraPractice";
+import { practiceSentences } from "@/lib/practice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -144,6 +146,7 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">Estos términos entran en tu repaso de {BLOCKS.work.short}.</p>
+            <ExtraPractice block="work" unitId={r.id} cards={u.vocabulary.map((v) => ({ term: v.en, meaning: v.es }))} sentences={practiceSentences([u.reading.text, u.sentence.model])} perRound={5} kindsPerCard={3} sentenceCount={4} />
             <QuestionSet
               items={[{ ...u.quiz, why: "" }]}
               onFirstTry={(item, picked) => void saver(keys.quiz, "vocabulary", item.prompt, item.options[item.answer] ?? "")({ first: item.options[picked] ?? "", ok: picked === item.answer }, true)}

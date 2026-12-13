@@ -71,6 +71,8 @@ export type Exercise = {
   options: string[];
   answer: string;
   explanation_es: string;
+  /** The prompt is Spanish: no English voice button. */
+  silent?: boolean;
 };
 export type UnitContent = {
   title: string;

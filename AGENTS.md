@@ -40,3 +40,5 @@
 
 - All device-voice playback uses `speakEnglish` without awaiting voices before the first utterance — mobile browsers require playback to remain inside the user gesture.
 - The doubts tutor uses the shared accessible Sheet and follows the visual viewport; only its message list scrolls — keyboard and long replies must not hide the close control.
+- Extra practice is generated locally by pure functions in `src/lib/practice.ts` (tested in `src/test/practice.test.ts`) and rendered by `ExtraPractice` with the shared `ExerciseCard` — units gain practice from their own vocabulary and sentences without new content or AI; failed questions are re-queued with `requeue`.
+- Unit pages refresh the `items` query after `ensure*Unit`, because the vocabulary rows are created on first open and answers must link to them for mastery.

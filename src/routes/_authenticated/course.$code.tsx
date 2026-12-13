@@ -7,6 +7,8 @@ import { Page, Loading, Empty } from "@/components/Page";
 import { FlashCards } from "@/components/lesson";
 import { ListenButton, ReadAloud } from "@/components/audio";
 import { CourseExerciseCard, SpeechPlayer } from "@/components/course";
+import { ExtraPractice } from "@/components/ExtraPractice";
+import { practiceSentences, requeue } from "@/lib/practice";
 import { ensureCourseUnit, useItems, useProfile, useRecordAttempt, useUnits } from "@/lib/data";
 import { loadCourseUnit, type CourseSection, type CourseState, type CourseUnit } from "@/lib/course";
 import { normalize, unitUnlocked } from "@/lib/learning";
@@ -113,6 +115,7 @@ function UnitView({ unit: c }: { unit: CourseUnit }) {
           key={section.key}
           section={section}
           unit={c}
+          unitId={r.id}
           isDone={state.done.includes(section.key)}
           onCard={markCard}
           onAnswer={onAnswer}
@@ -124,9 +127,10 @@ function UnitView({ unit: c }: { unit: CourseUnit }) {
   );
 }
 
-function SectionView({ section: s, unit, isDone, onCard, onAnswer, onFinish }: {
+function SectionView({ section: s, unit, unitId, isDone, onCard, onAnswer, onFinish }: {
   section: CourseSection;
   unit: CourseUnit;
+  unitId: string;
   isDone: boolean;
   onCard: (term: string, known: boolean) => void;
   onAnswer: (prompt: string, expected: string, format: string, answer: string, correct: boolean) => void;
@@ -135,10 +139,13 @@ function SectionView({ section: s, unit, isDone, onCard, onAnswer, onFinish }: {
   const exs = unit.exercises.filter((e) => e.section === s.key);
   const [phase, setPhase] = useState<"learn" | "practice" | "end">("learn");
   const [idx, setIdx] = useState(0);
+  // Failed questions are asked again at the end of the section; only first tries count for the score.
+  const [queue, setQueue] = useState(exs);
   const [answered, setAnswered] = useState(false);
   const [graded, setGraded] = useState<boolean[]>([]);
   const topics = s.additional_topics ?? [];
-  const ex = exs[idx];
+  const ex = queue[idx];
+  const repeat = idx >= exs.length;
   const score = graded.length ? Math.round((graded.filter(Boolean).length / graded.length) * 100) : null;
 
   return (
@@ -196,27 +203,29 @@ function SectionView({ section: s, unit, isDone, onCard, onAnswer, onFinish }: {
           {s.key === "listening" && s.script && <SpeechPlayer text={s.script} rate={s.tts?.rate ?? 0.9} reps={s.tts?.repetitions ?? 2} label="Audio de la sección" />}
           {s.key === "reading" && s.text && <details className="rounded-2xl bg-card p-4 shadow-soft"><summary className="cursor-pointer font-bold text-primary">Ver el texto</summary><p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{s.text}</p></details>}
           <div className="flex items-center gap-3">
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-mint transition-all" style={{ width: `${(idx / exs.length) * 100}%` }} /></div>
-            <span className="text-xs font-bold text-muted-foreground">{idx + 1}/{exs.length}</span>
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-mint transition-all" style={{ width: `${(idx / queue.length) * 100}%` }} /></div>
+            <span className="text-xs font-bold text-muted-foreground">{idx + 1}/{queue.length}</span>
           </div>
           <div className="rounded-3xl border bg-card p-5 shadow-soft">
             {ex.topic_id && <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">{topics.find((t) => t.id === ex.topic_id)?.title}</p>}
+            {repeat && <p className="mb-3 rounded-2xl bg-sun-soft px-3 py-2 text-sm font-semibold text-navy">🔁 Otra vez: esta la fallaste antes.</p>}
             <CourseExerciseCard
-              key={ex.id}
+              key={`${ex.id}-${idx}`}
               ex={ex}
               criteria={s.success_criteria ?? []}
               range={s.word_range}
               onDone={(answer, correct) => {
                 setAnswered(true);
                 if (correct !== null) {
-                  setGraded((g) => [...g, correct]);
+                  if (!repeat) setGraded((g) => [...g, correct]);
+                  setQueue((q) => requeue(q, ex, correct));
                   onAnswer(ex.prompt, ex.answer ?? "", ex.format, answer, correct);
                 }
               }}
             />
             {answered && (
-              <button onClick={() => { setAnswered(false); if (idx + 1 >= exs.length) setPhase("end"); else setIdx(idx + 1); }} className="mt-4 h-14 w-full rounded-full bg-navy text-base font-bold text-navy-foreground">
-                {idx + 1 === exs.length ? "Terminar sección" : "Siguiente"}
+              <button onClick={() => { setAnswered(false); if (idx + 1 >= queue.length) setPhase("end"); else setIdx(idx + 1); }} className="mt-4 h-14 w-full rounded-full bg-navy text-base font-bold text-navy-foreground">
+                {idx + 1 === queue.length ? "Terminar sección" : "Siguiente"}
               </button>
             )}
           </div>
@@ -233,10 +242,21 @@ function SectionView({ section: s, unit, isDone, onCard, onAnswer, onFinish }: {
           )}
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
             <button onClick={() => onFinish(score)} className="h-12 rounded-full bg-primary px-6 font-bold text-primary-foreground">Continuar</button>
-            <button onClick={() => { setIdx(0); setGraded([]); setAnswered(false); setPhase("practice"); }} className="h-12 rounded-full bg-card px-6 font-bold">Repetir</button>
+            <button onClick={() => { setIdx(0); setGraded([]); setQueue(exs); setAnswered(false); setPhase("practice"); }} className="h-12 rounded-full bg-card px-6 font-bold">Repetir</button>
           </div>
         </div>
       )}
+
+      {phase === "end" && s.items?.length ? (
+        <ExtraPractice
+          block="general"
+          unitId={unitId}
+          cards={s.items.map((i) => ({ term: i.en, meaning: i.es, example: i.example }))}
+          sentences={practiceSentences(s.items.map((i) => i.example))}
+          perRound={s.key === "vocabulary" ? 10 : 5}
+          kindsPerCard={s.key === "vocabulary" ? 1 : 2}
+        />
+      ) : null}
     </div>
   );
 }

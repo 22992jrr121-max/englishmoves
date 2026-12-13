@@ -31,6 +31,7 @@
 ## Audit as a demanding student (Dec 2026)
 - [x] Fix: first pass through a new unit now counts towards vocabulary mastery (review cache refreshed after the unit is created)
 - [x] Fix: review no longer shows "nothing to review" when attempts load after the vocabulary
-- [ ] More practice per unit (waits on Jessica's choice: generated from existing content vs. new content package)
+- [x] Extra practice from existing content in the three spaces + failed questions repeated (General sections, extra rounds)
+- [ ] Integrate Jessica's new exercise material (waits on her package)
 - [ ] Minimum score to complete a section/unit and retry of failed questions (waits on Jessica)
 - [ ] Mobile: smaller logo inside spaces, dock not covering the "Siguiente" button (waits on Jessica)
