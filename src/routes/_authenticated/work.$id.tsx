@@ -1,4 +1,6 @@
 import { ExtraPractice } from "@/components/ExtraPractice";
+import { WorkPractice } from "@/components/WorkPractice";
+import { Button } from "@/components/ui/button";
 import { practiceSentences } from "@/lib/practice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -62,8 +64,10 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
   const raw = r.content as unknown as WorkState | null;
   const state: WorkState = { work: u.id, attempts: { ...raw?.attempts, ...fresh.current } };
   const keys = workKeys(u);
+  const practiceIds = (u.extraPractice ?? []).filter((item) => item.counts_toward_70_percent && item.type !== "open_situation").map((item) => item.id);
+  const steps = WORK_STEPS.filter((s) => s !== "practice" || practiceIds.length > 0);
   const at = (k: string) => state.attempts[k];
-  const progress = workUnitProgress(state, keys);
+  const progress = workUnitProgress(state, keys, r.status === "done" ? [] : practiceIds);
 
   const stepDone: Record<WorkStep, boolean> = {
     case: Object.keys(state.attempts).length > 0,
@@ -73,39 +77,41 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
     sentence: !!at(keys.sentence),
     email: !!at(keys.email),
     roleplay: !!at(keys.turns[0]) && !!at(keys.turns[1]),
+    practice: r.status === "done" || practiceIds.every((id) => !!at(id)),
     official: progress.done,
   };
-  const firstOpen = WORK_STEPS.findIndex((s) => !stepDone[s]);
+  const firstOpen = steps.findIndex((s) => !stepDone[s]);
   // Guided mode: a step opens only when the ones before it are done (the case is just the introduction).
-  const canGo = (i: number) => WORK_STEPS.slice(1, i).every((s) => stepDone[s]);
-  const start = firstOpen < 0 ? WORK_STEPS.length - 1 : firstOpen;
+  const canGo = (i: number) => steps.slice(1, i).every((s) => stepDone[s]);
+  const start = firstOpen < 0 ? steps.length - 1 : firstOpen;
   const stepIdx = stepSel !== null && canGo(stepSel) ? stepSel : start;
-  const step = WORK_STEPS[stepIdx]!;
+  const step = steps[stepIdx] ?? "case";
   const go = (i: number) => {
     setStepSel(i);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const next = () => go(Math.min(stepIdx + 1, WORK_STEPS.length - 1));
+  const next = () => go(Math.min(stepIdx + 1, steps.length - 1));
 
   const saver = (key: string, skill: string, prompt: string, model: string) => async (a: WorkAttempt, firstTime: boolean) => {
     fresh.current = { ...fresh.current, [key]: a };
     setTick((n) => n + 1);
     const content: WorkState = { work: u.id, attempts: { ...raw?.attempts, ...fresh.current } };
-    const p = workUnitProgress(content, keys);
+    const p = workUnitProgress(content, keys, r.status === "done" ? [] : practiceIds);
     const write = () =>
       supabase
         .from("units")
         .update({ content: content as unknown as NonNullable<Json>, progress: p.progress, status: p.done || r.status === "done" ? "done" : "in_progress", score: p.score ?? r.score, updated_at: new Date().toISOString() })
         .eq("id", r.id);
     queue.current = queue.current.then(write, write);
-    await queue.current;
+    const result = await queue.current as { error?: unknown };
+    if (result?.error) throw result.error;
     if (firstTime) void record({ unit_id: r.id, block: "work", exercise_type: skill, prompt, answer: a.first, expected: model, correct: a.ok, score: a.ok ? 100 : 0 });
     await qc.invalidateQueries({ queryKey: ["work-row", u.id] });
     qc.invalidateQueries({ queryKey: ["units"] });
   };
-  const missing = WORK_STEPS.filter((s) => ["reading", "listening", "sentence", "email", "roleplay"].includes(s) && !stepDone[s]);
-  const stepOfKey: Record<string, WorkStep> = { [keys.reading]: "reading", [keys.listening]: "listening", [keys.sentence]: "sentence", [keys.email]: "email", [keys.turns[0]]: "roleplay", [keys.turns[1]]: "roleplay" };
-  const toImprove = [...new Set(progress.toImprove.map((k) => stepOfKey[k]!))];
+  const missing = steps.filter((s) => ["reading", "listening", "sentence", "email", "roleplay", "practice"].includes(s) && !stepDone[s]);
+  const stepOfKey: Record<string, WorkStep> = { [keys.reading]: "reading", [keys.listening]: "listening", [keys.sentence]: "sentence", [keys.email]: "email", [keys.turns[0]]: "roleplay", [keys.turns[1]]: "roleplay", ...Object.fromEntries(practiceIds.map((id) => [id, "practice" as const])) };
+  const toImprove = [...new Set(progress.toImprove.flatMap((k) => stepOfKey[k] ? [stepOfKey[k]] : []))];
 
   return (
     <Page>
@@ -118,11 +124,11 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
 
       <div className="sticky top-12 z-20 -mx-4 mb-5 bg-background/90 px-4 py-2 backdrop-blur">
         <ol className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1" aria-label="Pasos de la unidad">
-          {WORK_STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <li key={s} className="shrink-0">
-              <button disabled={!canGo(i)} onClick={() => setStepSel(i)} aria-current={i === stepIdx ? "step" : undefined} className={cn("flex h-10 items-center gap-1 rounded-full px-3 text-xs font-bold transition disabled:opacity-50 sm:text-sm", i === stepIdx ? "bg-card text-navy shadow-soft" : "text-muted-foreground")}>
+              <Button variant="ghost" disabled={!canGo(i)} onClick={() => setStepSel(i)} aria-current={i === stepIdx ? "step" : undefined} className={cn("flex h-10 items-center gap-1 rounded-full px-3 text-xs font-bold transition disabled:opacity-50 sm:text-sm", i === stepIdx ? "bg-card text-navy shadow-soft" : "text-muted-foreground")}>
                 {stepDone[s] ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : !canGo(i) ? <Lock className="h-3 w-3" /> : null}{i + 1}. {WORK_STEP_LABEL[s]}
-              </button>
+              </Button>
             </li>
           ))}
         </ol>
@@ -227,6 +233,8 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
           </>
         )}
 
+        {step === "practice" && <WorkPractice items={u.extraPractice ?? []} attempts={state.attempts} onSave={(item, answer, firstTime) => saver(item.id, item.type === "open_situation" ? "sentence" : "vocabulary", item.prompt_es, item.model_answer_en)(answer, firstTime)} onNext={next} />}
+
         {step === "official" && (
           <>
             <section className="space-y-3 rounded-3xl bg-card p-5 shadow-soft">
@@ -247,14 +255,14 @@ function UnitView({ unit: u }: { unit: WorkUnit }) {
                 <p className="font-extrabold text-navy">💪 Te has quedado en un {progress.score}%</p>
                 <p className="mt-1 text-sm text-navy">Para superar la unidad necesitas un {PASS_MARK}%. Mejora solo estas respuestas con un segundo intento y recupera la nota:</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {toImprove.map((s) => <button key={s} onClick={() => go(WORK_STEPS.indexOf(s))} className="h-11 rounded-full bg-card px-5 text-sm font-bold text-navy">{WORK_STEP_LABEL[s]}</button>)}
+                  {toImprove.map((s) => <Button variant="secondary" key={s} onClick={() => go(steps.indexOf(s))} className="h-11 rounded-full px-5 text-sm font-bold">{WORK_STEP_LABEL[s]}</Button>)}
                 </div>
               </div>
             ) : (
               <div className="rounded-3xl bg-sun-soft p-5">
                 <p className="font-extrabold text-navy">Te falta para completar la unidad:</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {missing.map((s) => <button key={s} onClick={() => go(WORK_STEPS.indexOf(s))} className="h-11 rounded-full bg-card px-5 text-sm font-bold text-navy">{WORK_STEP_LABEL[s]}</button>)}
+                  {missing.map((s) => <Button variant="secondary" key={s} onClick={() => go(steps.indexOf(s))} className="h-11 rounded-full px-5 text-sm font-bold">{WORK_STEP_LABEL[s]}</Button>)}
                 </div>
               </div>
             )}

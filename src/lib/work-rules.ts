@@ -2,9 +2,9 @@
 import { LEVELS, type Level } from "./learning";
 import { PASS_MARK, percent } from "./guided";
 
-export const WORK_STEPS = ["case", "vocabulary", "reading", "listening", "sentence", "email", "roleplay", "official"] as const;
+export const WORK_STEPS = ["case", "vocabulary", "reading", "listening", "sentence", "email", "roleplay", "practice", "official"] as const;
 export type WorkStep = (typeof WORK_STEPS)[number];
-export const WORK_STEP_LABEL: Record<WorkStep, string> = { case: "Caso", vocabulary: "Vocabulario", reading: "Lectura", listening: "Escucha", sentence: "Frase", email: "Correo", roleplay: "Conversación", official: "Lectura oficial" };
+export const WORK_STEP_LABEL: Record<WorkStep, string> = { case: "Caso", vocabulary: "Vocabulario", reading: "Lectura", listening: "Escucha", sentence: "Frase", email: "Correo", roleplay: "Conversación", practice: "Práctica", official: "Lectura oficial" };
 
 /** One answer of the student: the first try, the optional second try after seeing the model, and whether it matched the model (locally or self-assessed). */
 export type WorkAttempt = { first: string; second?: string; ok: boolean };
@@ -22,14 +22,14 @@ export function workKeys(u: UnitIds): WorkKeys {
  * A unit is completed once reading, listening, sentence, email and both conversation turns have been attempted
  * AND 70 % or more of the answers match the model; below that the student improves the failed answers.
  */
-export function workUnitProgress(state: WorkState, keys: WorkKeys) {
-  const required = [keys.reading, keys.listening, keys.sentence, keys.email, ...keys.turns];
+export function workUnitProgress(state: WorkState, keys: WorkKeys, practiceIds: string[] = []) {
+  const required = [keys.reading, keys.listening, keys.sentence, keys.email, ...keys.turns, ...practiceIds];
   const attempted = required.filter((k) => state.attempts[k]).length;
   const allTried = attempted === required.length;
-  const all = Object.values(state.attempts);
+  const all = [keys.quiz, ...required].flatMap((key) => state.attempts[key] ? [state.attempts[key]] : []);
   const score = allTried ? percent(all.filter((a) => a.ok).length, all.length) : null;
   const done = score !== null && score >= PASS_MARK;
-  const toImprove = required.filter((k) => state.attempts[k] && !state.attempts[k]!.ok);
+  const toImprove = required.filter((k) => state.attempts[k]?.ok === false);
   return { done, allTried, toImprove, progress: done ? 100 : Math.min(95, Math.round((100 * attempted) / required.length)), score };
 }
 

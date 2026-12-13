@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Work expansions use local checks and stable WorkState ids to preserve progress.
 - AI text calls (chat correction, call summary, Cotidiano exam marking) live in `src/lib/ai.server.ts` and are exposed only via authenticated server functions — keeps the gateway key server-side. Audio and microphone never call AI: `src/lib/speech.ts` uses the device voice and browser speech recognition.
 - The doubts tutor is `TutorFab` (mounted in the `_authenticated` layout, exercise screens only, never exams) calling the `askTutor` server function; `src/lib/tutor.server.ts` uses the `@lovable.dev/ai-gateway` SDK. It reads the visible text of `[data-tutor-screen]` as context and stores nothing — exercise components need no wiring.
 - Lessons are never AI-generated: every space is a static package; its vocabulary becomes `learned_items` rows — review and history read those rows. Older AI-made Trabajo rows still open in `unit.$id.tsx`.

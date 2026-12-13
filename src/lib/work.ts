@@ -1,6 +1,7 @@
 // Trabajo = static packages per professional area (catalogue in content/work/index.json), 6 units per level A1–C2. No AI.
 import index from "@/content/work/index.json";
 import type { Level } from "./learning";
+import type { DailyPracticeItem } from "./daily-practice";
 
 export type WorkArea = {
   id: string;
@@ -38,6 +39,7 @@ export type WorkUnit = WorkIndexEntry & {
   email: Open & { prompt: string; words: string; rubric: string[] };
   roleplay: { id: string; prompt: string; turns: { teacher: string; model: string }[]; rubric: string[] };
   official: { title: string; url: string; task: string; note: string };
+  extraPractice?: DailyPracticeItem[];
 };
 
 // One file per area and level, loaded on demand; a new area only needs its folder and its entries in index.json.
