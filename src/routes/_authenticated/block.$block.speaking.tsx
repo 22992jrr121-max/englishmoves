@@ -122,7 +122,7 @@ function SpeakingPage() {
               <button onClick={call.resumePlayback} className="flex h-14 items-center gap-2 rounded-full bg-sun px-5 font-bold text-sun-foreground"><Play className="h-5 w-5" /> Activar sonido</button>
             )}
           </div>
-          {call.error && <p role="alert" className="mt-4 rounded-2xl bg-destructive/20 px-4 py-2 text-sm">{call.error.includes("micro") || call.error.toLowerCase().includes("permission") ? "Permite el acceso al micrófono para poder hablar con Emma." : call.error}</p>}
+          {call.error && <p role="alert" className="mt-4 rounded-2xl bg-destructive/20 px-4 py-2 text-sm">{call.error.includes("micro") || call.error.toLowerCase().includes("permission") ? "Permite el acceso al micrófono para poder hablar con Emma." : callErrorEs(call.error)}</p>}
           <audio ref={call.audioRef} className="hidden" />
         </div>
 
@@ -175,4 +175,13 @@ function SpeakingPage() {
       {summary?.error && <p className="mt-4 rounded-3xl bg-card p-4 text-sm text-destructive">No se pudo crear el resumen: {summary.error}</p>}
     </div>
   );
+}
+
+/** The call hook reports its failures in English; students read them in Spanish. */
+function callErrorEs(message: string) {
+  const m = message.toLowerCase();
+  if (m.includes("lost")) return "Se ha perdido la conexión de la llamada. Vuelve a llamar para seguir.";
+  if (m.includes("limit")) return "La llamada ha llegado a su duración máxima. Vuelve a llamar para continuar.";
+  if (m.includes("restarted")) return "El servicio de voz se ha reiniciado. Vuelve a llamar.";
+  return "No se ha podido conectar la llamada. Comprueba tu conexión a internet y vuelve a llamar.";
 }

@@ -66,7 +66,7 @@ function Onboarding() {
         {step === 0 && (
           <div className="space-y-5">
             <h1 className="text-3xl font-extrabold text-navy">¡Hola! Vamos a conocer tu nivel 👋</h1>
-            <p className="text-muted-foreground">10 preguntas cortas, de más fácil a más difícil. Si no sabes una, elige la que te suene mejor. Con el resultado activamos tus contenidos en los 3 bloques.</p>
+            <p className="text-muted-foreground">10 preguntas cortas, de más fácil a más difícil. Si no sabes una, elige la que te suene mejor. Con el resultado fijamos tu nivel de partida en Inglés General y en Inglés para tu Trabajo; Inglés Cotidiano tiene su propia prueba.</p>
             <button onClick={() => setStep(1)} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground">Empezar test <ArrowRight /></button>
           </div>
         )}

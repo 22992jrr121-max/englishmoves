@@ -18,7 +18,7 @@ export function SpaceBar({ block }: { block: Block }) {
     <div className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-md">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-2 sm:px-6">
         <Link to="/home" className="inline-flex min-w-0 items-center gap-1.5 text-sm font-bold text-primary">
-          <ArrowLeft className="h-4 w-4 shrink-0" /> <span className="truncate">Cambiar de área</span>
+          <ArrowLeft className="h-4 w-4 shrink-0" /> <span className="truncate">Cambiar de espacio</span>
         </Link>
         <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-xs font-extrabold", blockStyle[block].cls)}>
           <img src={blockStyle[block].img} alt="" width={24} height={24} className="h-6 w-6 object-contain" />

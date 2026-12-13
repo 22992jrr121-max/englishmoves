@@ -37,7 +37,7 @@ function Progress() {
   });
 
   return (
-    <Page title={`Progreso en ${BLOCKS[block].short}`} subtitle={`Nivel ${level} · solo cuenta lo que haces en ${BLOCKS[block].name}`}>
+    <Page title={`Progreso en ${BLOCKS[block].short}`} subtitle={`${block === "daily" && !profile.data?.level_daily ? "Sin nivel todavía" : `Nivel ${level}`} · solo cuenta lo que haces en ${BLOCKS[block].name}`}>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ["🔥", streakFrom(att.map((a) => a.created_at)), "Días de racha"],

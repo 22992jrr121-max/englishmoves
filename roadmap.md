@@ -51,3 +51,10 @@
 - [x] Optional "Revisar con el Tutor" on writing/speaking answers
 - [x] Vocabulary: EN→ES first, then ES→EN
 - [x] Mobile: compact header in spaces, action button scrolls above the dock, "Pendiente de prueba de nivel", clean greeting
+
+## Full review (13 Dec 2026)
+- [x] Walked every screen on mobile and desktop as a new student (onboarding, three spaces, placement, units, review, notebook, Emma, tutor, admin panel): no runtime errors or overflow
+- [x] Fixes: space bar says "Cambiar de espacio", Cotidiano progress no longer shows a level before the placement test, onboarding copy, Spanish call errors, default page title on 404
+- [ ] Live speaking call could not be verified in the sandbox (voice media does not connect there): Jessica to confirm on her phone
+- [ ] General level editable by hand in Profile: waits on Jessica's answer
+
