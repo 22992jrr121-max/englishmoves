@@ -36,7 +36,8 @@
 - [x] Integrate uploaded Cotidiano B1 expansion: 108 new items on the 18 real situations, eight scored questions per situation (6 to pass), optional transfer; recorded audio and original texts kept; mobile walk-through verified
 - [x] Integrate uploaded Cotidiano B2 expansion: 108 items on 18 real situations; original content/audio and progress preserved; 49 tests pass, signed-in mobile completion 8/8 and desktop saved progress verified
 - [x] Integrate uploaded Cotidiano C1 expansion: 108 items on 18 real situations; original content/audio and progress preserved; 55 tests pass, signed-in mobile completion 8/8 and desktop saved progress verified
-- [ ] Cotidiano expansion for A1, C2 (waits on Jessica's packages)
+- [x] Integrate uploaded Cotidiano C2 expansion: 108 items on 18 real situations; original content/audio and progress preserved; 61 tests pass, signed-in mobile completion 8/8 and desktop saved progress verified
+- [ ] Cotidiano expansion for A1 (waits on Jessica's package)
 
 ## Improvements agreed after the audit
 - [x] Guided mode: units in order, sections/steps in order (three spaces)
