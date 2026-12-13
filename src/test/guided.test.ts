@@ -73,6 +73,23 @@ describe("vocabulary: first English → Spanish, then Spanish → English", () =
     const firstWrite = ph.findIndex((e) => e.format === "short_answer");
     expect(ph.slice(firstWrite).every((e) => e.format === "short_answer")).toBe(true);
   });
+  it("provides four distinct choices in both directions without changing exercise ids or answers", () => {
+    for (const e of out.filter((e) => e.format === "multiple_choice")) {
+      expect(e.options).toHaveLength(4);
+      expect(new Set(e.options.map((o) => o.toLowerCase())).size).toBe(4);
+      expect(e.options.filter((o) => o === e.answer)).toHaveLength(1);
+      expect(raw.some((r) => e.id === r.id || e.id === `${r.id}-C`)).toBe(true);
+    }
+    expect(new Set(out.filter((e) => e.format === "multiple_choice").map((e) => e.options.indexOf(e.answer ?? ""))).size).toBeGreaterThan(1);
+    expect(progressiveVocab(raw, section.items ?? [])).toEqual(out);
+  });
+  it("does not simply use the next two vocabulary entries as distractors", () => {
+    const first = out[0];
+    if (!first) throw new Error("Missing first exercise");
+    expect(first.answer).toBe("hola");
+    expect(first.options.filter((o) => o !== first.answer).every((o) => ["adiós", "por favor", "gracias", "lo siento", "sí", "no"].includes(o))).toBe(true);
+    expect(first.options.filter((o) => o !== first.answer).sort()).not.toEqual(["adiós", "nombre", "país"].sort());
+  });
 });
 
 describe("greeting", () => {

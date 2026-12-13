@@ -45,6 +45,13 @@ describe("unit completion", () => {
   it("does not open with the vocabulary question alone", () => {
     expect(workUnitProgress(state({ [keys.quiz]: a(true) }), keys)).toMatchObject({ done: false, progress: 0 });
   });
+  it("requires the confirmed 70 % mark with extra practice before a unit counts toward the six-unit level", () => {
+    const practice = ["P1", "P2", "P3"];
+    const all = [keys.quiz, ...required, ...practice];
+    const attempts = Object.fromEntries(all.map((k, i) => [k, a(i < 7)]));
+    expect(workUnitProgress(state(attempts), keys, practice)).toMatchObject({ score: 70, done: true });
+    expect(workUnitProgress(state({ ...attempts, [keys.quiz]: a(false) }), keys, practice)).toMatchObject({ score: 60, done: false });
+  });
 });
 
 describe("level", () => {

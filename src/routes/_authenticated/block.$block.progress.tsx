@@ -55,9 +55,9 @@ function Progress() {
 
       {block === "general" ? <LevelPath level={level} units={units.data ?? []} /> : block === "daily" ? <DailyLevel level={profile.data?.level_daily ?? null} units={us} /> : <WorkLevel level={level} areaId={profile.data?.work_area} units={us} />}
 
-      <section className="mt-4 rounded-3xl bg-card p-5 shadow-soft">
+      <section className="mt-6 border-t pt-5">
         <h2 className="mb-3 font-extrabold text-navy">Actividad (14 días)</h2>
-        <div className="h-48">
+        {days.some((d) => d.ejercicios > 0) ? <div className="h-40 sm:h-48">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={days}>
               <XAxis dataKey="day" tick={{ fontSize: 11 }} interval={2} axisLine={false} tickLine={false} />
@@ -65,7 +65,10 @@ function Progress() {
               <Area type="monotone" dataKey="ejercicios" stroke="var(--color-primary)" fill="var(--color-cobalt-soft)" strokeWidth={3} />
             </AreaChart>
           </ResponsiveContainer>
-        </div>
+        </div> : <div className="flex flex-wrap items-center justify-between gap-3 py-2">
+          <p className="text-sm text-muted-foreground">No hay ejercicios registrados en los últimos 14 días.</p>
+          <Link to="/block/$block" params={{ block }} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary">Ir a mis unidades <ArrowRight className="h-4 w-4" /></Link>
+        </div>}
       </section>
 
       <Link to="/block/$block/history" params={{ block }} className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-card p-5 shadow-soft">

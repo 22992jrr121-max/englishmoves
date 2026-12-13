@@ -56,5 +56,11 @@
 - [x] Walked every screen on mobile and desktop as a new student (onboarding, three spaces, placement, units, review, notebook, Emma, tutor, admin panel): no runtime errors or overflow
 - [x] Fixes: space bar says "Cambiar de espacio", Cotidiano progress no longer shows a level before the placement test, onboarding copy, Spanish call errors, default page title on 404
 - [ ] Live speaking call could not be verified in the sandbox (voice media does not connect there): Jessica to confirm on her phone
-- [ ] General level editable by hand in Profile: waits on Jessica's answer
+- [x] General level remains editable by hand in Profile: confirmed by Jessica
 
+
+## Requested improvements (13 Dec 2026)
+- [x] Update landing to reflect invitation-only access and static courses; three viewport sizes and access link verified
+- [x] Improve General vocabulary choices without changing saved progress: four distinct options, semantic families and stable shuffled order; signed-in answer saved and read back
+- [x] Compact empty activity graph; keep chart when there is recent activity; mobile and desktop states verified, 147 tests pass
+- [x] Trabajo progression: six completed units and 70 % confirmed by Jessica
