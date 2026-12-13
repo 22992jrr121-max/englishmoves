@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import a2 from "@/content/daily/A2.json";
 import b1 from "@/content/daily/B1.json";
 import b2 from "@/content/daily/B2.json";
+import c1 from "@/content/daily/C1.json";
 import { bonusPractice, checkDailyPractice, expandedState, languagePractice, type ObjectivePracticeItem } from "@/lib/daily-practice";
 import { variantPassed, type VariantState } from "@/lib/daily-rules";
 import type { DailyUnit } from "@/lib/daily";
@@ -178,6 +179,68 @@ describe("Uploaded Cotidiano B2 expansion", () => {
       const old: VariantState = { done: false, step: 5, correct: 3, total: 3, marks: { reading: [1, 1], listening: [1, 1], language: [1, 1] }, draft: "My saved B2 answer" };
       expect(expandedState(v, old)).toMatchObject({ step: 2, correct: 2, total: 2, draft: "My saved B2 answer", marks: { reading: [1, 1], listening: [1, 1] } });
       expect(expandedState(v, old).marks?.language).toBeUndefined();
+    }
+  });
+});
+
+const c1Units = c1.units as DailyUnit[];
+const c1Variants = c1Units.flatMap((unit) => unit.variants);
+
+describe("Uploaded Cotidiano C1 expansion", () => {
+  it("adds 108 unique items across the 18 real situations", () => {
+    expect(c1Units).toHaveLength(6);
+    expect(c1Variants).toHaveLength(18);
+    const items = c1Variants.flatMap((v) => v.extraPractice?.items ?? []);
+    expect(items).toHaveLength(108);
+    expect(new Set(items.map((item) => item.id)).size).toBe(108);
+    for (const unit of c1Units) expect(unit.variants.map((v) => v.context)).toEqual(["work", "travel", "daily"]);
+  });
+  it("scores eight questions per situation with six required to pass", () => {
+    for (const v of c1Variants) expect(v.reading.items.length + v.listening.items.length + languagePractice(v).length).toBe(8);
+    expect(variantPassed({ correct: 6, total: 8 })).toBe(true);
+    expect(variantPassed({ correct: 5, total: 8 })).toBe(false);
+  });
+  it("keeps the open task optional and outside scoring, in guided order", () => {
+    for (const v of c1Variants) {
+      const items = v.extraPractice?.items ?? [];
+      expect(items.map((item) => item.type)).toEqual(["multiple_choice", "multiple_choice", "fill_blank", "fill_blank", "sentence_ordering", "open_situation"]);
+      expect(v.extraPractice?.guided_order).toEqual(items.map((item) => item.id));
+      expect(items.filter((item) => !item.counts_toward_70_percent).map((item) => item.type)).toEqual(["open_situation"]);
+      expect(bonusPractice(v)).toHaveLength(0);
+    }
+  });
+  it("retains the 18 recorded MP3 references", () => {
+    for (const v of c1Variants) expect(v.listening.audio).toMatch(/^\/__l5e\/assets-v1\/.+\.mp3$/);
+  });
+  it("checks all answers locally and rejects incorrect responses", () => {
+    for (const v of c1Variants) for (const item of v.extraPractice?.items ?? []) {
+      if (item.type === "multiple_choice") {
+        expect(new Set(item.options).size).toBe(4);
+        expect(item.options[item.answer_index]).toBe(item.model_answer_en);
+        expect(checkDailyPractice(item, item.answer_index)).toBe(true);
+        expect(checkDailyPractice(item, (item.answer_index + 1) % 4)).toBe(false);
+      }
+      if (item.type === "fill_blank") {
+        expect(item.sentence?.match(/__/g)).toHaveLength(1);
+        for (const answer of item.accepted_answers) expect(checkDailyPractice(item, `  ${answer.toUpperCase().replaceAll(" ", "   ")}  `)).toBe(true);
+        expect(checkDailyPractice(item, "incorrect-word")).toBe(false);
+      }
+      if (item.type === "sentence_ordering") {
+        expect(item.correct_order.map((index) => item.chunks[index]).join(" ")).toBe(item.model_answer_en);
+        expect(checkDailyPractice(item, item.correct_order)).toBe(true);
+        expect(checkDailyPractice(item, [])).toBe(false);
+      }
+    }
+  });
+  it("preserves completed progress and saved answers when reopening old unfinished language", () => {
+    for (const v of c1Variants) {
+      const done: VariantState = { done: true, step: 6, correct: 3, total: 3 };
+      expect(expandedState(v, done)).toBe(done);
+      const old: VariantState = { done: false, step: 5, correct: 3, total: 3, marks: { reading: [1, 1], listening: [1, 1], language: [1, 1] }, draft: "My saved C1 answer" };
+      expect(expandedState(v, old)).toMatchObject({ step: 2, correct: 2, total: 2, draft: "My saved C1 answer", marks: { reading: [1, 1], listening: [1, 1] } });
+      expect(expandedState(v, old).marks?.language).toBeUndefined();
+      const current: VariantState = { ...old, marks: { language: [5, 6] } };
+      expect(expandedState(v, current)).toBe(current);
     }
   });
 });
