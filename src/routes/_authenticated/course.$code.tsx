@@ -40,7 +40,7 @@ function UnitView({ unit: c }: { unit: CourseUnit }) {
   const qc = useQueryClient();
   const record = useRecordAttempt();
   const items = useItems();
-  const row = useQuery({ queryKey: ["course-row", c.id], queryFn: () => ensureCourseUnit(c) });
+  const row = useQuery({ queryKey: ["course-row", c.id], queryFn: async () => { const r = await ensureCourseUnit(c); await qc.invalidateQueries({ queryKey: ["items"] }); return r; } });
   const sections = [...c.sections].sort((a, b) => a.order - b.order);
   const [sel, setSel] = useState<string | null>(null);
 

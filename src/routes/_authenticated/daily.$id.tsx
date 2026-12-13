@@ -49,7 +49,7 @@ function DailyUnitPage() {
 function UnitView({ unit: u, suggested }: { unit: DailyUnit; suggested: DailyContext }) {
   const qc = useQueryClient();
   const record = useRecordAttempt();
-  const row = useQuery({ queryKey: ["daily-row", u.id], queryFn: () => ensureDailyUnit(u) });
+  const row = useQuery({ queryKey: ["daily-row", u.id], queryFn: async () => { const r = await ensureDailyUnit(u); await qc.invalidateQueries({ queryKey: ["items"] }); return r; } });
   const [ctxSel, setCtxSel] = useState<DailyContext | null>(null);
   const [stepSel, setStepSel] = useState<number | null>(null);
 

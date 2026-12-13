@@ -53,7 +53,7 @@ export function ReviewSession({ block, count = 8, compact = false }: { block: Bl
     const failed = ofBlock(attempts.data, block).filter((a) => !a.correct);
     return buildReview(ofBlock(items.data, block) as Item[], failed, count);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items.data?.length, attempts.data?.length === 0, seed, count, block]);
+  }, [items.data?.length, attempts.isSuccess, seed, count, block]);
 
   if (items.isLoading || attempts.isLoading) return <Loading />;
   if (!questions.length)

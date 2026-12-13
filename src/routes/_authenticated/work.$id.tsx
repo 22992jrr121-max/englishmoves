@@ -41,7 +41,7 @@ function WorkUnitPage() {
 function UnitView({ unit: u }: { unit: WorkUnit }) {
   const qc = useQueryClient();
   const record = useRecordAttempt();
-  const row = useQuery({ queryKey: ["work-row", u.id], queryFn: () => ensureWorkUnit(u) });
+  const row = useQuery({ queryKey: ["work-row", u.id], queryFn: async () => { const r = await ensureWorkUnit(u); await qc.invalidateQueries({ queryKey: ["items"] }); return r; } });
   const [stepSel, setStepSel] = useState<number | null>(null);
   // Answers saved in this visit: they win over the loaded row, so two quick saves never overwrite each other.
   const fresh = useRef<Record<string, WorkAttempt>>({});

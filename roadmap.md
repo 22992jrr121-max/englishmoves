@@ -27,3 +27,10 @@
 - [x] Tutor close button and input stay visible; replies scroll inside the panel
 - [x] Tests and signed-in mobile verification (including simulated keyboard; 59 tests pass)
 - [ ] Confirm audible pronunciation on Jessica’s physical phone after publishing (requires her device)
+
+## Audit as a demanding student (Dec 2026)
+- [x] Fix: first pass through a new unit now counts towards vocabulary mastery (review cache refreshed after the unit is created)
+- [x] Fix: review no longer shows "nothing to review" when attempts load after the vocabulary
+- [ ] More practice per unit (waits on Jessica's choice: generated from existing content vs. new content package)
+- [ ] Minimum score to complete a section/unit and retry of failed questions (waits on Jessica)
+- [ ] Mobile: smaller logo inside spaces, dock not covering the "Siguiente" button (waits on Jessica)
