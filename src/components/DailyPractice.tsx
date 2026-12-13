@@ -48,7 +48,9 @@ function DailyQuestion({ item, number, total, onAnswer, onNext, nextLabel }: { i
     <section className="space-y-4" aria-label="Práctica de lengua">
       <p className="text-sm font-semibold text-muted-foreground">Pregunta {number} de {total}</p>
       <h2 className="text-lg font-bold text-navy">{item.prompt_es}</h2>
-      {item.prompt_en && <p lang="en" className="text-sm text-muted-foreground">{item.prompt_en}</p>}
+      {item.type === "fill_blank" && item.sentence
+        ? <p lang="en" className="rounded-lg bg-cobalt-soft p-4 text-base font-semibold text-navy">{item.sentence.replace(/_{2,}/, "_____")}</p>
+        : item.prompt_en && <p lang="en" className="text-sm text-muted-foreground">{item.prompt_en}</p>}
       {item.type === "multiple_choice" && <div className="grid gap-2">{item.options.map((option, i) => <Button key={i} variant="outline" disabled={result !== null} aria-pressed={pick === i} onClick={() => setPick(i)} className={cn("min-h-12 h-auto w-full justify-start whitespace-normal px-4 py-3 text-left", pick === i && "border-primary bg-cobalt-soft", result !== null && i === item.answer_index && "border-success bg-mint-soft")}><span className="min-w-0">{option}</span></Button>)}</div>}
       {item.type === "fill_blank" && <input aria-label="Tu respuesta" lang="en" autoComplete="off" value={text} disabled={result !== null} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") submit(); }} className="min-h-12 w-full rounded-lg border-2 bg-card px-4 text-base focus:border-primary" />}
       {item.type === "sentence_ordering" && <>

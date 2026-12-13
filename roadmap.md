@@ -33,6 +33,8 @@
 - [x] Fix: review no longer shows "nothing to review" when attempts load after the vocabulary
 - [x] Extra practice from existing content in the three spaces + failed questions repeated (General sections, extra rounds)
 - [x] Integrate uploaded Cotidiano A2 expansion: 90 new items, seven scored questions per situation, optional transfer/bonus, original content/audio and completed progress preserved; mobile recovery 4/7 → 5/7 and saved desktop progress verified
+- [x] Integrate uploaded Cotidiano B1 expansion: 108 new items on the 18 real situations, eight scored questions per situation (6 to pass), optional transfer; recorded audio and original texts kept; mobile walk-through verified
+- [ ] Cotidiano expansion for A1, B2, C1, C2 (waits on Jessica's packages)
 
 ## Improvements agreed after the audit
 - [x] Guided mode: units in order, sections/steps in order (three spaces)

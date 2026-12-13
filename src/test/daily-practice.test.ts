@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import a2 from "@/content/daily/A2.json";
+import b1 from "@/content/daily/B1.json";
 import { bonusPractice, checkDailyPractice, expandedState, languagePractice, type ObjectivePracticeItem } from "@/lib/daily-practice";
 import { variantPassed, type VariantState } from "@/lib/daily-rules";
 import type { DailyUnit } from "@/lib/daily";
@@ -66,5 +67,56 @@ describe("Uploaded Cotidiano A2 expansion", () => {
     const old: VariantState = { done: false, step: 5, correct: 3, total: 3, marks: { reading: [1, 1], listening: [1, 1], language: [1, 1] }, draft: "My saved answer" };
     expect(expandedState(v, old)).toMatchObject({ step: 2, correct: 2, total: 2, draft: "My saved answer", marks: { reading: [1, 1], listening: [1, 1] } });
     expect(expandedState(v, old).marks?.language).toBeUndefined();
+  });
+});
+
+const b1Units = b1.units as DailyUnit[];
+const b1Variants = b1Units.flatMap((unit) => unit.variants);
+const b1Items = b1Variants.flatMap((v) => v.extraPractice?.items ?? []);
+
+describe("Uploaded Cotidiano B1 expansion", () => {
+  it("adds 108 new items to the 18 existing situations", () => {
+    expect(b1Variants).toHaveLength(18);
+    expect(b1Items).toHaveLength(108);
+    expect(new Set(b1Items.map((item) => item.id)).size).toBe(108);
+  });
+  it("scores eight objective questions per situation: six pass, five do not", () => {
+    for (const v of b1Variants) expect(v.reading.items.length + v.listening.items.length + languagePractice(v).length).toBe(8);
+    expect(variantPassed({ correct: 6, total: 8 })).toBe(true);
+    expect(variantPassed({ correct: 5, total: 8 })).toBe(false);
+  });
+  it("keeps one optional open task per situation out of the score", () => {
+    for (const v of b1Variants) {
+      expect(v.extraPractice?.items.filter((item) => item.type === "open_situation")).toHaveLength(1);
+      expect(bonusPractice(v)).toHaveLength(0);
+    }
+  });
+  it("keeps the recorded audio and the original headphones model", () => {
+    for (const v of b1Variants) expect(v.listening.audio).toMatch(/^\/__l5e\/assets-v1\/.+\.mp3$/);
+    const headphones = b1Variants.find((v) => v.reading.text.includes("Aero"));
+    expect(headphones?.reading.text).toContain("Move: £44");
+    expect(JSON.stringify(headphones?.extraPractice)).not.toMatch(/Max|£45/);
+  });
+  it("has a valid key for every new question", () => {
+    for (const item of b1Items) {
+      if (item.type === "multiple_choice") {
+        expect(new Set(item.options).size).toBe(4);
+        expect(item.options[item.answer_index]).toBe(item.model_answer_en);
+      }
+      if (item.type === "fill_blank") {
+        expect(item.sentence?.match(/__/g)).toHaveLength(1);
+        for (const answer of item.accepted_answers) expect(checkDailyPractice(item, answer)).toBe(true);
+        expect(checkDailyPractice(item, "incorrect-word")).toBe(false);
+      }
+      if (item.type === "sentence_ordering") {
+        expect(item.correct_order.map((index) => item.chunks[index]).join(" ")).toBe(item.model_answer_en);
+        expect(checkDailyPractice(item, item.chunks.map((_, i) => i))).toBe(false);
+      }
+    }
+  });
+  it("accepts a two-word answer typed with extra spaces", () => {
+    const item = b1Items.find((x): x is Extract<ObjectivePracticeItem, { type: "fill_blank" }> => x.type === "fill_blank" && x.accepted_answers.includes("next to"));
+    if (!item) throw new Error("Missing two-word answer");
+    expect(checkDailyPractice(item, "  Next   to ")).toBe(true);
   });
 });

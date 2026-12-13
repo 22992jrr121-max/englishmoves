@@ -4,7 +4,7 @@ import type { VariantState } from "./daily-rules";
 type Base = { id: string; prompt_es: string; prompt_en: string; model_answer_en: string; explanation_es: string; counts_toward_70_percent: boolean; bonus_reinforcement: boolean };
 export type DailyPracticeItem = Base & (
   | { type: "multiple_choice"; options: string[]; answer_index: number }
-  | { type: "fill_blank"; accepted_answers: string[] }
+  | { type: "fill_blank"; accepted_answers: string[]; sentence?: string }
   | { type: "sentence_ordering"; chunks: string[]; correct_order: number[] }
   | { type: "open_situation" }
 );
@@ -25,9 +25,12 @@ export function bonusPractice(v: DailyVariant): ObjectivePracticeItem[] {
   return (v.extraPractice?.items ?? []).filter((item): item is ObjectivePracticeItem => item.type !== "open_situation" && item.bonus_reinforcement);
 }
 
+/** Typed answers ignore case, outer spaces and repeated spaces ("next  to" = "next to"). */
+const typed = (text: string) => text.trim().toLowerCase().replace(/\s+/g, " ");
+
 export function checkDailyPractice(item: ObjectivePracticeItem, response: number | string | number[]): boolean {
   if (item.type === "multiple_choice") return typeof response === "number" && response === item.answer_index;
-  if (item.type === "fill_blank") return typeof response === "string" && item.accepted_answers.some((answer) => answer.trim().toLowerCase() === response.trim().toLowerCase());
+  if (item.type === "fill_blank") return typeof response === "string" && item.accepted_answers.some((answer) => typed(answer) === typed(response));
   return Array.isArray(response) && response.length === item.correct_order.length && response.every((index, i) => index === item.correct_order[i]);
 }
 
